@@ -1,0 +1,26 @@
+using Spectre.Console;
+using System.Reactive.Concurrency;
+using System.Reactive.Linq;
+using Apparition.Presentation.ConsoleObservables;
+using Apparition.Presentation.Rendering;
+
+namespace Apparition.Presentation.Scenes;
+
+public sealed class Interactive<TOut>(IPlan<TOut> plan) : IScene<TOut>
+	where TOut : notnull
+{
+	public TOut Run() => AnsiConsole
+		.Live(new Text(string.Empty))
+		.StartAsync(RunPlan)
+		.Result;
+
+	private async Task<TOut> RunPlan(LiveDisplayContext display)
+	{
+		using var scheduler = new EventLoopScheduler();
+		await using var resize = new ConsoleResize();
+		await using var keyboard = new ConsoleInput();
+		using var _ = resize.RefreshOnResize(display, scheduler);
+		var userInput = keyboard.ObserveOn(scheduler);
+		return await plan.Run(display, userInput, scheduler);
+	}
+}

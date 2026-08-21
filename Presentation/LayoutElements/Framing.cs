@@ -1,0 +1,17 @@
+using Spectre.Console.Rendering;
+using Apparition.Presentation.LayoutElements.Frames;
+
+namespace Apparition.Presentation.LayoutElements;
+
+public static class Framing
+{
+	extension(ILayoutElement element)
+	{
+		public ILayoutElement WithHeader(string title) => new LayoutFraming(element, FrameLayout.WithHeader(title));
+	}
+
+	extension(IRenderable content)
+	{
+		public ILayoutElement ToCenteredLayout() => new ContentFraming(content, FrameContent.Center);
+	}
+}
