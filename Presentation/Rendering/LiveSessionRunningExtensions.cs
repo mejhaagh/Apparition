@@ -1,9 +1,9 @@
-using Spectre.Console;
 using System.Reactive;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Apparition.Presentation.Types;
+using Spectre.Console;
 
 namespace Apparition.Presentation.Rendering;
 

@@ -1,5 +1,5 @@
-using Spectre.Console;
 using Apparition.Presentation.Types;
+using Spectre.Console;
 
 namespace Apparition.Presentation.LayoutElements;
 

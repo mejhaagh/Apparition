@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <RootNamespace>Apparition.Mediation</RootNamespace>
+  </PropertyGroup>
+
   <ItemGroup>
+    <PackageReference Include="JetBrains.Annotations" />
     <PackageReference Include="Spectre.Console" />
   </ItemGroup>
 

@@ -1,12 +1,14 @@
-using Spectre.Console;
-using System.Reactive;
 using Apparition.Configuration;
 using Apparition.Configuration.Nodes;
 using Apparition.Configuration.Traversals;
 using Apparition.Types;
+using JetBrains.Annotations;
+using Spectre.Console;
+using System.Reactive;
 
 namespace Apparition;
 
+[UsedImplicitly(ImplicitUseTargetFlags.Members)]
 public sealed class Application
 {
 	private readonly Dictionary<NodeKey, ISceneNode> _nodes = new();

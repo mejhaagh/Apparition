@@ -1,9 +1,11 @@
+using JetBrains.Annotations;
+using Apparition.Spectre;
 using Spectre.Console;
 using Spectre.Console.Rendering;
-using Apparition.Spectre;
 
 namespace Apparition.Mediation.Projection.Projectors;
 
+[UsedImplicitly]
 public abstract class SelectionProjector<T>(string selectionTitle, IReadOnlyList<T> items) : IProjector<T>
 	where T : notnull
 {

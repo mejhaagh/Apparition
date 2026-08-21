@@ -1,9 +1,9 @@
-using System.Reactive.Concurrency;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
 using Apparition.Mediation.Actuation;
 using Apparition.Mediation.Types;
 using Apparition.Reactive;
+using System.Reactive.Concurrency;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 
 namespace Apparition.Presentation;
 

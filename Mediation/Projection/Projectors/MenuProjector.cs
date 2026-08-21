@@ -1,8 +1,10 @@
+using JetBrains.Annotations;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 
 namespace Apparition.Mediation.Projection.Projectors;
 
+[UsedImplicitly]
 public sealed class MenuProjector<T>(IReadOnlyList<T> options, Func<T, string> nameOf) : IProjector<T>
 	where T : notnull
 {

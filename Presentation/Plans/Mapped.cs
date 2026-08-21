@@ -1,5 +1,5 @@
-using Spectre.Console;
 using System.Reactive.Concurrency;
+using Spectre.Console;
 
 namespace Apparition.Presentation.Plans;
 

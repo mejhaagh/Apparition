@@ -1,8 +1,10 @@
-using static System.ConsoleKey;
+using JetBrains.Annotations;
 using static Apparition.Mediation.Actuation.InputEvents;
+using static System.ConsoleKey;
 
 namespace Apparition.Mediation.Actuation.Actuators;
 
+[UsedImplicitly]
 public sealed class UpDownKeysSelector<T>(IReadOnlyList<T> items) : IActuator<T>
 	where T : notnull
 {

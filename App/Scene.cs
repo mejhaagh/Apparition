@@ -1,14 +1,16 @@
-using System.Reactive;
+using Apparition.Types;
+using JetBrains.Annotations;
 using Apparition.Mediation.Actuation.Actuators;
 using Apparition.Mediation.Projection.Projectors;
 using Apparition.Presentation;
 using Apparition.Presentation.LayoutElements;
 using Apparition.Presentation.Plans;
 using Apparition.Presentation.Scenes;
-using Apparition.Types;
+using System.Reactive;
 
 namespace Apparition;
 
+[UsedImplicitly(ImplicitUseTargetFlags.Members)]
 public static class Scene
 {
 	public static CreateScene<Unit, TKey> MenuSelection<TKey>(string title, IReadOnlyDictionary<TKey, string> options)

@@ -1,11 +1,13 @@
+using JetBrains.Annotations;
+using Apparition.Presentation.ConsoleObservables;
+using Apparition.Presentation.Rendering;
 using Spectre.Console;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
-using Apparition.Presentation.ConsoleObservables;
-using Apparition.Presentation.Rendering;
 
 namespace Apparition.Presentation.Scenes;
 
+[UsedImplicitly]
 public sealed class Interactive<TOut>(IPlan<TOut> plan) : IScene<TOut>
 	where TOut : notnull
 {
