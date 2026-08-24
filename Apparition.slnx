@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Domain/">
+    <Project Path="Mediation/Mediation.csproj" />
+    <Project Path="Presentation/Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Package Extensions/">
+    <Project Path="Reactive/Reactive.csproj" />
+    <Project Path="Spectre/Spectre.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Project Path="App/Apparition.csproj" />
+</Solution>
