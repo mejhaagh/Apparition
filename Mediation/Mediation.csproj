@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <RootNamespace>Apparition.Mediation</RootNamespace>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

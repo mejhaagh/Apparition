@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <RootNamespace>Apparition.Presentation</RootNamespace>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <RootNamespace>Apparition.Reactive</RootNamespace>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
