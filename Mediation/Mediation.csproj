@@ -2,8 +2,14 @@
 
   <PropertyGroup>
     <RootNamespace>Apparition.Mediation</RootNamespace>
-    <IsPackable>false</IsPackable>
+    <PackageId>Apparition.Mediation</PackageId>
+    <Description>The mediation layer of the Apparition terminal UI framework — Projection (read) and Actuation (write) contracts bridging Presentation and a domain model.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="JetBrains.Annotations" />
@@ -11,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Spectre\Spectre.csproj" />
+    <Compile Include="..\Spectre\**\*.cs" Exclude="..\Spectre\obj\**;..\Spectre\bin\**" LinkBase="Spectre" />
   </ItemGroup>
 
 </Project>

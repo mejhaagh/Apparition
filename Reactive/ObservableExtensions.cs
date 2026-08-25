@@ -2,7 +2,7 @@ using System.Reactive.Linq;
 
 namespace Apparition.Reactive;
 
-public static class ObservableExtensions
+internal static class ObservableExtensions
 {
 	extension<T>(IObservable<T> source)
 	{

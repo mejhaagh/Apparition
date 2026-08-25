@@ -2,8 +2,14 @@
 
   <PropertyGroup>
     <RootNamespace>Apparition.Presentation</RootNamespace>
-    <IsPackable>false</IsPackable>
+    <PackageId>Apparition.Presentation</PackageId>
+    <Description>The presentation layer of the Apparition terminal UI framework — rendering, layout, console/keyboard I/O, and Plan/Scene orchestration.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Spectre.Console" />
@@ -12,8 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Mediation\Mediation.csproj" />
-    <ProjectReference Include="..\Reactive\Reactive.csproj" />
-    <ProjectReference Include="..\Spectre\Spectre.csproj" />
+    <Compile Include="..\Reactive\**\*.cs" Exclude="..\Reactive\obj\**;..\Reactive\bin\**" LinkBase="Reactive" />
+    <Compile Include="..\Spectre\**\*.cs" Exclude="..\Spectre\obj\**;..\Spectre\bin\**" LinkBase="Spectre" />
   </ItemGroup>
 
 </Project>

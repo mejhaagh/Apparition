@@ -4,7 +4,7 @@ using Apparition.Spectre.Renderables;
 
 namespace Apparition.Spectre;
 
-public static class Composing
+internal static class Composing
 {
 	public static Layout HeaderPage(string title, Layout content) => StackVertically(Header(title), content);
 
