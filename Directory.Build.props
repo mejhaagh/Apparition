@@ -7,6 +7,13 @@
     <Version>0.1.0</Version>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/mejhaagh/Apparition</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/mejhaagh/Apparition</PackageProjectUrl>
+    <Authors>mejhaagh</Authors>
+  </PropertyGroup>
+
   <PropertyGroup Condition="$(MSBuildProjectName.Contains('Test'))">
     <IsPackable>false</IsPackable>
   </PropertyGroup>
