@@ -1,0 +1,92 @@
+name: Build, Test, and Publish
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    outputs:
+      version-changed: ${{ steps.check-version.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build Apparition.slnx -c Release
+
+      - name: Test
+        run: dotnet test Apparition.slnx -c Release --no-build
+
+      - name: Check whether the package version has changed
+        id: check-version
+        run: |
+          set -euo pipefail
+          VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" Directory.Build.props)
+          echo "Resolved version: $VERSION"
+
+          HTTP_STATUS=$(curl -s -o versions.json -w "%{http_code}" https://api.nuget.org/v3-flatcontainer/apparition.mediation/index.json)
+
+          if [ "$HTTP_STATUS" = "404" ]; then
+            echo "Apparition.Mediation not yet published on nuget.org; treating $VERSION as new"
+            CHANGED=true
+          elif [ "$HTTP_STATUS" = "200" ]; then
+            if jq -e --arg v "$VERSION" '.versions | index($v) != null' versions.json > /dev/null; then
+              echo "$VERSION already published"
+              CHANGED=false
+            else
+              echo "$VERSION not yet published"
+              CHANGED=true
+            fi
+          else
+            echo "Unexpected response from nuget.org (HTTP $HTTP_STATUS)" >&2
+            exit 1
+          fi
+
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: build-and-test
+    if: needs.build-and-test.outputs.version-changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Pack Apparition.Mediation
+        run: dotnet pack Mediation/Mediation.csproj -c Release -o artifacts/mediation
+
+      - name: Pack Apparition.Presentation
+        run: dotnet pack Presentation/Presentation.csproj -c Release -o artifacts/presentation
+
+      - name: Pack Apparition
+        run: dotnet pack App/Apparition.csproj -c Release -o artifacts/app
+
+      - name: NuGet login (OIDC -> temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push Apparition.Mediation
+        run: dotnet nuget push artifacts/mediation/*.nupkg --skip-duplicate --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+
+      - name: Push Apparition.Presentation
+        run: dotnet nuget push artifacts/presentation/*.nupkg --skip-duplicate --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+
+      - name: Push Apparition
+        run: dotnet nuget push artifacts/app/*.nupkg --skip-duplicate --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
