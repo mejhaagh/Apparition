@@ -1,15 +1,55 @@
+using Apparition.Mediation.Projection.Projectors;
 using NUnit.Framework;
+using Spectre.Console.Testing;
 
 namespace Apparition.Mediation.Tests.Projection;
 
 [TestFixture]
 internal sealed class MenuProjectorTests
 {
-	/*
-	 * presenting an update renders exactly one row per option, in the order the options were given
-	 * the row matching the current value is visually marked as selected
-	 * rows not matching the current value are rendered without the selection marking
-	 * an option equal in value to the current selection is marked as selected even when it is a distinct object instance
-	 * option names containing markup-special characters are displayed literally rather than interpreted as formatting instructions
-	 */
+	[Test]
+	public void AllItemsShownAsRows()
+	{
+		var projector = CreateProjector(1, 2, 3);
+
+		var lines = Render(projector, 1);
+
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(lines, Has.Count.EqualTo(3));
+			Assert.That(lines[0], Does.Contain("Item 1"));
+			Assert.That(lines[1], Does.Contain("Item 2"));
+			Assert.That(lines[2], Does.Contain("Item 3"));
+		}
+	}
+
+	[Test]
+	public void SelectedItemIsMarkedSelected()
+	{
+		var projector = CreateProjector(1, 2);
+
+		var lines = Render(projector, 2);
+
+		Assert.That(lines[1], Does.Contain("🖛").And.Contain("🖚"));
+	}
+
+	[Test]
+	public void UnselectedItemIsNotMarkedSelected()
+	{
+		var projector = CreateProjector(1, 2);
+
+		var lines = Render(projector, 2);
+
+		Assert.That(lines[0], Does.Not.Contain("🖛").And.Not.Contain("🖚"));
+	}
+
+	private static MenuProjector<int> CreateProjector(params int[] options)
+		=> new(options, value => $"Item {value}");
+
+	private static IReadOnlyList<string> Render(MenuProjector<int> projector, int current)
+	{
+		var console = new TestConsole().Width(100);
+		console.Write(projector.PresentUpdate(current));
+		return console.Lines;
+	}
 }
