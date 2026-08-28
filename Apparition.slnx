@@ -7,6 +7,10 @@
     <Project Path="Reactive/Reactive.csproj" />
     <Project Path="Spectre/Spectre.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Mediation.Tests/Mediation.Tests.csproj" />
+    <Project Path="Presentation.Tests/Presentation.Tests.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />
