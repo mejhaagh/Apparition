@@ -1,16 +1,70 @@
+using Apparition.Mediation.Projection.Projectors;
 using NUnit.Framework;
+using Spectre.Console.Rendering;
+using Spectre.Console.Testing;
 
 namespace Apparition.Mediation.Tests.Projection;
 
 [TestFixture]
 internal sealed class SelectionProjectorTests
 {
-	/*
-	 * presenting the initial state produces no visible content
-	 * presenting an update renders one row for every item, in the order given at construction
-	 * the row for the item matching the current selection is visually marked as selected
-	 * rows for items other than the current selection are rendered without the selection marking
-	 * an item equal in value to the current selection is marked as selected even when it is a distinct object instance
-	 * the rendered output is titled with the selection title provided at construction
-	 */
+	[Test]
+	public void AllItemsShownAsRowsInOrder()
+	{
+		var projector = CreateProjector("Selection", 1, 2, 3);
+
+		var lines = Render(projector.PresentUpdate(1));
+
+		var rowOrder = new[] { "#1", "#2", "#3" }.Select(label => RowIndexOf(lines, label));
+		Assert.That(rowOrder, Is.Ordered);
+	}
+
+	[Test]
+	public void SelectedItemIsMarkedSelected()
+	{
+		var projector = CreateProjector("Selection", 1, 2);
+
+		var lines = Render(projector.PresentUpdate(2));
+
+		Assert.That(lines.Single(line => line.Contains("#2")), Does.Contain(">"));
+	}
+
+	[Test]
+	public void UnselectedItemIsNotMarkedSelected()
+	{
+		var projector = CreateProjector("Selection", 1, 2);
+
+		var lines = Render(projector.PresentUpdate(2));
+
+		Assert.That(lines.Single(line => line.Contains("#1")), Does.Not.Contain(">"));
+	}
+
+	[Test]
+	public void RenderedOutputIsTitledWithSelectionTitle()
+	{
+		var projector = CreateProjector("Colors", 1, 2);
+
+		var lines = Render(projector.PresentUpdate(1));
+
+		Assert.That(lines, Has.Some.Contains("Colors"));
+	}
+
+	private static TestSelectionProjector CreateProjector(string selectionTitle, params int[] items)
+		=> new(selectionTitle, items);
+
+	private static IReadOnlyList<string> Render(IRenderable renderable)
+	{
+		var console = new TestConsole().Width(100);
+		console.Write(renderable);
+		return console.Lines;
+	}
+
+	private static int RowIndexOf(IReadOnlyList<string> lines, string label)
+		=> lines.Select((line, index) => (line, index)).First(entry => entry.line.Contains(label)).index;
+
+	private sealed class TestSelectionProjector(string selectionTitle, IReadOnlyList<int> items)
+		: SelectionProjector<int>(selectionTitle, items)
+	{
+		public override string LabelFor(int item) => $"#{item}";
+	}
 }
