@@ -102,12 +102,13 @@ internal sealed class ApplicationTests
 	public void ContinuationPassesOutputIntoFlowEntry()
 	{
 		var app = CreateApplication();
+		var hub = new TrackingScene<Unit, int>(1);
 		var start = new TrackingScene<Unit, int>(42);
 		var next = new TrackingScene<int, Unit>(Default);
-		var startScene = start.Register(app);
-		_ = app.AddContinuation(startScene, next.AsExitingFlow());
+		var hubScene = hub.Register(app);
+		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, next.AsExitingFlow()));
 
-		app.Start(startScene);
+		app.Start(hubScene);
 
 		Assert.That(next.ReceivedInputs, Is.EqualTo([42]));
 	}
@@ -120,10 +121,7 @@ internal sealed class ApplicationTests
 		var continuation = new TrackingScene<Unit, int>(7);
 		var result = new TrackingScene<int, Unit>(Default);
 		var hubScene = hub.Register(app);
-		var continuationScene = continuation.Register(app);
-		var returns = app.AddContinuation(continuationScene, result.AsReturningFlow());
-		var wiring = new FlowWiring<Unit>(continuationScene, returns);
-		app.AddBranch(1, hubScene, new StubFlow<Unit>(wiring));
+		app.AddBranch(1, hubScene, new Continuation<Unit, int>(continuation.Create, result.AsReturningFlow()));
 		app.AddBranch(0, hubScene, new Exit());
 
 		app.Start(hubScene);
@@ -134,19 +132,6 @@ internal sealed class ApplicationTests
 			Assert.That(continuation.ReceivedInputs, Is.EqualTo([Default]), "continuation");
 			Assert.That(result.ReceivedInputs, Is.EqualTo([7]), "result");
 		}
-	}
-
-	[Test]
-	public void SeedIsPassedToStartScene()
-	{
-		var app = CreateApplication();
-		var start = new TrackingScene<int, Unit>(Default);
-		var startScene = start.Register(app);
-		_ = app.AddContinuation(startScene, new Exit());
-
-		app.Start(startScene, 42);
-
-		Assert.That(start.ReceivedInputs, Is.EqualTo([42]));
 	}
 
 	private static Application CreateApplication() => new();

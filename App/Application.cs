@@ -41,19 +41,6 @@ public sealed class Application
 		=> AddScene<Unit, TOut>(factory);
 
 	/// <summary>
-	/// Continues from <paramref name="from"/> into <paramref name="flow"/>.
-	/// The flow's returns are returned and need to be forwarded to a target manually.
-	/// </summary>
-	[MustUseReturnValue("The flow's return rules must be forwarded to a parent")]
-	public IReadOnlyList<ReturnRule> AddContinuation<T>(ISceneOutput<T> from, IFlow<T> flow)
-		where T : notnull
-	{
-		var wiring = flow.Create(this);
-		Connect(from, wiring.Entry);
-		return wiring.Returns;
-	}
-
-	/// <summary>
 	/// Branches from <paramref name="parent"/> into <paramref name="flow"/> when it outputs <paramref name="key"/>.
 	/// The flow's return is forwarded back into <paramref name="parent"/>.
 	/// </summary>
@@ -69,15 +56,9 @@ public sealed class Application
 	/// <summary>
 	/// Runs the application from <paramref name="start"/> until an exit is reached.
 	/// </summary>
-	public void Start(ISceneInput<Unit> start) => Start(start, Unit.Default);
-
-	/// <summary>
-	/// Runs the application from <paramref name="start"/>, entered with <paramref name="seed"/>, until an exit is reached.
-	/// </summary>
-	public void Start<T>(ISceneInput<T> start, T seed)
-		where T : notnull
+	public void Start(ISceneInput<Unit> start)
 	{
-		var state = new RoutingState(start.Node, seed);
+		var state = new RoutingState(start.Node, Unit.Default);
 		while (state.Node != ExitNode.Node)
 		{
 			AnsiConsole.Clear();

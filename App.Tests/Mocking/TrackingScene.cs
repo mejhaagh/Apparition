@@ -19,7 +19,7 @@ internal sealed class TrackingScene<TIn, TOut>(params TOut[] outputs)
 
 	public SceneHandle<TIn, TOut> Register(Application app) => app.AddScene<TIn, TOut>(Create);
 
-	private IScene<TOut> Create(TIn input)
+	public IScene<TOut> Create(TIn input)
 	{
 		_receivedInputs.Add(input);
 		return new StubScene<TOut>(_outputs.Dequeue());
@@ -34,22 +34,12 @@ internal static class TrackingScene
 		/// <summary>
 		/// A flow that enters this scene and then exits the application.
 		/// </summary>
-		public IFlow<TIn> AsExitingFlow() => new ExitingFlow<TIn>(scene);
+		public IFlow<TIn> AsExitingFlow() => new Continuation<TIn, Unit>(scene.Create, new Exit());
 
 		/// <summary>
 		/// A flow that enters this scene and then returns to its parent.
 		/// </summary>
 		public IFlow<TIn> AsReturningFlow() => new ReturningFlow<TIn>(scene);
-	}
-
-	private sealed class ExitingFlow<TIn>(TrackingScene<TIn, Unit> scene) : IFlow<TIn>
-		where TIn : notnull
-	{
-		public FlowWiring<TIn> Create(Application app)
-		{
-			var handle = scene.Register(app);
-			return new FlowWiring<TIn>(handle, app.AddContinuation(handle, new Exit()));
-		}
 	}
 
 	private sealed class ReturningFlow<TIn>(TrackingScene<TIn, Unit> scene) : IFlow<TIn>
