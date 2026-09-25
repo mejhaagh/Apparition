@@ -134,5 +134,67 @@ internal sealed class ApplicationTests
 		}
 	}
 
+	[Test]
+	public void KeyedGoToLeadsToAncestorPastParent()
+	{
+		var app = CreateApplication();
+		var hub = new TrackingScene<Unit, int>(1, 0);
+		var menu = new TrackingScene<Unit, int>(5);
+		var item = new TrackingScene<Unit, int>(9);
+		var hubScene = hub.Register(app);
+		var menuScene = menu.Register(app);
+		var itemScene = item.Register(app);
+		app.AddBranch(9, itemScene, new GoTo<Unit>(hubScene));
+		app.AddBranch(5, menuScene, new StubFlow<Unit>(new FlowWiring<Unit>(itemScene, [])));
+		app.AddBranch(1, hubScene, new StubFlow<Unit>(new FlowWiring<Unit>(menuScene, [])));
+		app.AddBranch(0, hubScene, new Exit());
+
+		app.Start(hubScene);
+
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(hub.ReceivedInputs, Is.EqualTo([Default, Default]), "hub");
+			Assert.That(menu.ReceivedInputs, Is.EqualTo([Default]), "menu");
+		}
+	}
+
+	[Test]
+	public void ContinuationIntoGoToLeadsToAncestorPastParent()
+	{
+		var app = CreateApplication();
+		var hub = new TrackingScene<Unit, int>(1, 0);
+		var menu = new TrackingScene<Unit, int>(5);
+		var item = new TrackingScene<Unit, Unit>(Default);
+		var hubScene = hub.Register(app);
+		var menuScene = menu.Register(app);
+		app.AddBranch(5, menuScene, new Continuation<Unit, Unit>(item.Create, new GoTo<Unit>(hubScene)));
+		app.AddBranch(1, hubScene, new StubFlow<Unit>(new FlowWiring<Unit>(menuScene, [])));
+		app.AddBranch(0, hubScene, new Exit());
+
+		app.Start(hubScene);
+
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(hub.ReceivedInputs, Is.EqualTo([Default, Default]), "hub");
+			Assert.That(menu.ReceivedInputs, Is.EqualTo([Default]), "menu");
+		}
+	}
+
+	[Test]
+	public void GoToPassesOutputIntoTarget()
+	{
+		var app = CreateApplication();
+		var hub = new TrackingScene<Unit, int>(1);
+		var start = new TrackingScene<Unit, int>(42);
+		var target = new TrackingScene<int, Unit>(Default);
+		var hubScene = hub.Register(app);
+		var targetWiring = target.AsExitingFlow().Create(app);
+		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetWiring.Entry)));
+
+		app.Start(hubScene);
+
+		Assert.That(target.ReceivedInputs, Is.EqualTo([42]));
+	}
+
 	private static Application CreateApplication() => new();
 }
