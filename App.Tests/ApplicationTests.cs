@@ -56,7 +56,7 @@ internal sealed class ApplicationTests
 	}
 
 	[Test]
-	public void AlwaysReturnLeadsBackToParent()
+	public void ReturnAfterSceneLeadsBackToParent()
 	{
 		var app = CreateApplication();
 		var hub = new TrackingScene<Unit, int>(1, 0);
@@ -72,6 +72,20 @@ internal sealed class ApplicationTests
 			Assert.That(hub.ReceivedInputs, Is.EqualTo([Default, Default]), "hub");
 			Assert.That(child.ReceivedInputs, Is.EqualTo([Default]), "child");
 		}
+	}
+
+	[Test]
+	public void ReturningFromAlreadyConnectedSceneThrows()
+	{
+		var app = CreateApplication();
+		var hub = new TrackingScene<Unit, int>();
+		var child = new TrackingScene<Unit, Unit>();
+		var hubScene = hub.Register(app);
+		var childScene = child.Register(app);
+		var flow = new StubFlow<Unit>(new FlowWiring<Unit>(childScene, [ReturnRule.After(childScene)]));
+		app.AddBranch(1, hubScene, flow);
+
+		Assert.That(() => app.AddBranch(2, hubScene, flow), Throws.InvalidOperationException.With.Message.Contains("already connected"));
 	}
 
 	[Test]

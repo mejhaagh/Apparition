@@ -68,7 +68,12 @@ public sealed class Application
 
 	internal void Connect<T>(ISceneOutput<T> from, ISceneInput<T> to)
 		where T : notnull
-		=> _traversals[from.ToNext] = Route.To(to);
+	{
+		if (_traversals[from.ToNext] is not DeadEnd)
+			throw new InvalidOperationException("Scene output is already connected; connecting it again would silently replace its route.");
+
+		_traversals[from.ToNext] = Route.To(to);
+	}
 
 	internal void ConnectKeyed<TKey>(TKey key, ISceneOutput<TKey> from, ISceneInput<Unit> to)
 		where TKey : struct

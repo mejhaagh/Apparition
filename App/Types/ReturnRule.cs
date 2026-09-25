@@ -6,7 +6,7 @@ public abstract record ReturnRule
 {
 	private ReturnRule() { }
 
-	public static ReturnRule Always(ISceneOutput<Unit> from) => new AlwaysCase(from);
+	public static ReturnRule After(ISceneOutput<Unit> from) => new AfterCase(from);
 
 	public static ReturnRule On<TKey>(TKey key, ISceneOutput<TKey> from)
 		where TKey : struct
@@ -14,7 +14,7 @@ public abstract record ReturnRule
 
 	internal abstract void ConnectTo(Application app, ISceneInput<Unit> parent);
 
-	private sealed record AlwaysCase(ISceneOutput<Unit> From) : ReturnRule
+	private sealed record AfterCase(ISceneOutput<Unit> From) : ReturnRule
 	{
 		internal override void ConnectTo(Application app, ISceneInput<Unit> parent) => app.Connect(From, parent);
 	}
