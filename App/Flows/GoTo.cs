@@ -9,5 +9,5 @@ namespace Apparition.Flows;
 public sealed class GoTo<TIn>(ISceneInput<TIn> target) : IFlow<TIn>
 	where TIn : notnull
 {
-	public FlowWiring<TIn> Create(Application app) => new(target, []);
+	public FlowWiring<TIn> Create(Application app) => FlowWiring.GoTo(target);
 }

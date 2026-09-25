@@ -12,9 +12,9 @@ public sealed class Continuation<TIn, TOut>(CreateScene<TIn, TOut> scene, IFlow<
 {
 	public FlowWiring<TIn> Create(Application app)
 	{
-		var entry = app.AddScene(scene);
+		var first = app.AddScene(scene);
 		var wiring = next.Create(app);
-		app.Connect(entry, wiring.Entry);
-		return new FlowWiring<TIn>(entry, wiring.Returns);
+		app.Connect(first, wiring.Start);
+		return new FlowWiring<TIn>(first, wiring.Returns);
 	}
 }

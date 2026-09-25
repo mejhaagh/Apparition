@@ -48,7 +48,7 @@ public sealed class Application
 		where TKey : struct
 	{
 		var wiring = flow.Create(this);
-		ConnectKeyed(key, parent, wiring.Entry);
+		ConnectKeyed(key, parent, wiring.Start);
 		foreach (var rule in wiring.Returns)
 			rule.ConnectTo(this, parent);
 	}

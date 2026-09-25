@@ -99,7 +99,7 @@ internal sealed class ApplicationTests
 	}
 
 	[Test]
-	public void ContinuationPassesOutputIntoFlowEntry()
+	public void ContinuationPassesOutputIntoFlowStart()
 	{
 		var app = CreateApplication();
 		var hub = new TrackingScene<Unit, int>(1);
@@ -189,7 +189,7 @@ internal sealed class ApplicationTests
 		var target = new TrackingScene<int, Unit>(Default);
 		var hubScene = hub.Register(app);
 		var targetWiring = target.AsExitingFlow().Create(app);
-		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetWiring.Entry)));
+		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetWiring.Start)));
 
 		app.Start(hubScene);
 
