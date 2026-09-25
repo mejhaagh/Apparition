@@ -6,6 +6,7 @@ using Apparition.Presentation;
 using Apparition.Presentation.LayoutElements;
 using Apparition.Presentation.Plans;
 using Apparition.Presentation.Scenes;
+using Spectre.Console;
 using System.Reactive;
 
 namespace Apparition;
@@ -26,6 +27,12 @@ public static class Scene
 		where T : notnull
 		=> new Interactive<Unit>(new UnitStep<T>(layout, input, widgets));
 
+	/// <summary>
+	/// A scene that shows <paramref name="message"/> and completes once the user presses Enter.
+	/// </summary>
+	public static IScene<Unit> Message(string title, string message)
+		=> new Interactive<Unit>(new Acknowledgement(MessageLayout(title, message)));
+
 	private static SingleStep<TKey> MenuSelectionPlan<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
 		where TKey : notnull
 	{
@@ -35,6 +42,11 @@ public static class Scene
 		var layout = widget.ToCenteredLayout().WithHeader(title);
 		return new SingleStep<TKey>(layout, input, [widget]);
 	}
+
+	private static ILayoutElement MessageLayout(string title, string message)
+		=> new Rows(new Text(message), new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
+			.ToCenteredLayout()
+			.WithHeader(title);
 
 	private static IPlan<TResult> SteppedPlan<T, TResult>(string title, IReadOnlyList<PlanningStepComponents<T>> stepsComponents, CombineResults<T, TResult> combine)
 		where T : notnull

@@ -1,23 +1,14 @@
 using Apparition.Types;
+using System.Reactive;
 
 namespace Apparition.Sample.Demos.SteppedWizard;
 
 internal sealed class WizardResultDemo : IFlow<MealOrder>
 {
-	private static readonly IReadOnlyDictionary<Key, string> Options = new Dictionary<Key, string>
-	{
-		[Key.Continue] = "Continue",
-	};
-
 	public FlowWiring<MealOrder> Create(Application app)
 	{
-		var result = app.AddScene<MealOrder, Key>(order =>
-			Scene.MenuSelection($"You ordered a {order.Size} pizza with {order.Topping} — continue?", Options));
-		return FlowWiring.ReturnOn(Key.Continue, result);
-	}
-
-	private enum Key
-	{
-		Continue
+		var result = app.AddScene<MealOrder, Unit>(order =>
+			Scene.Message("Stepped wizard — your order", $"You ordered a {order.Size} pizza with {order.Topping}."));
+		return FlowWiring.ReturnAfter(result);
 	}
 }

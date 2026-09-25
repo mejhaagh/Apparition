@@ -9,11 +9,15 @@ public sealed class PlanRunner
 {
 	private readonly TestConsole _console = new();
 
+	public string Output => _console.Output;
+
 	public Task<TResult> Run<TResult>(IPlan<TResult> plan)
 		where TResult : notnull
-	{
-		LiveDisplayContext context = null!;
-		_console.Live(new Markup("x")).Start(captured => context = captured);
-		return plan.Run(context, Observable.Empty<ConsoleKeyInfo>(), Scheduler.Immediate);
-	}
+		=> Run(plan, Observable.Empty<ConsoleKeyInfo>());
+
+	public Task<TResult> Run<TResult>(IPlan<TResult> plan, IObservable<ConsoleKeyInfo> userInput)
+		where TResult : notnull
+		=> _console
+			.Live(new Markup("x"))
+			.StartAsync(display => plan.Run(display, userInput, Scheduler.Immediate));
 }
