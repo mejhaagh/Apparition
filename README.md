@@ -4,6 +4,18 @@ An interactive terminal UI framework built around three layers and a small set o
 
 ---
 
+## Getting started
+
+Consuming applications must set the console output encoding to UTF-8 before running an `Application` — Apparition renders Unicode characters that display as garbled text on a Windows console left on its default code page, so this is needed for proper rendering:
+
+```csharp
+Console.OutputEncoding = Encoding.UTF8;
+```
+
+See `Sample/Program.cs` for a runnable example.
+
+---
+
 ## Layers
 
 ### `Apparition.App`

@@ -17,4 +17,5 @@
     <File Path="Directory.Packages.props" />
   </Folder>
   <Project Path="App/Apparition.csproj" />
+  <Project Path="Sample/Sample.csproj" />
 </Solution>

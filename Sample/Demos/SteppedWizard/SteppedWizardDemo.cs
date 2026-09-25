@@ -1,0 +1,33 @@
+using Apparition.Mediation.Actuation.Actuators;
+using Apparition.Mediation.Projection.Projectors;
+using Apparition.Presentation;
+using Apparition.Types;
+using System.Reactive;
+
+namespace Apparition.Sample.Demos.SteppedWizard;
+
+internal static class SteppedWizardDemo
+{
+	private static readonly IReadOnlyList<string> Sizes = ["Small", "Medium", "Large"];
+	private static readonly IReadOnlyList<string> Toppings = ["Cheese", "Pepperoni", "Veggie"];
+
+	extension(Application app)
+	{
+		public ISceneInput<Unit> CreateSteppedWizardDemo(ISceneInput<Unit> parent)
+		{
+			var result = app.AddScene<Unit, MealOrder>(_ =>
+				Scene.Stepped<string, MealOrder>(
+					"Stepped wizard — build a pizza",
+					[
+						Step(Sizes),
+						Step(Toppings)
+					],
+					results => new MealOrder(results[0], results[1])));
+			app.AddRoute(result, app.CreateWizardResultDemo(parent));
+			return result;
+		}
+	}
+
+	private static PlanningStepComponents<string> Step(IReadOnlyList<string> options)
+		=> new(new Input<string>(new UpDownKeysSelector<string>(options)), [new MenuProjector<string>(options, option => option)]);
+}

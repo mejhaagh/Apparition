@@ -28,6 +28,8 @@ public sealed class Application
 		return handle;
 	}
 
+	public SceneHandle<Unit, Unit> AddScene(CreateScene<Unit, Unit> factory) => AddScene<Unit, Unit>(factory);
+
 	public void AddRoute<T>(ISceneOutput<T> from, ISceneInput<T> to)
 		where T : notnull
 		=> _traversals[from.ToNext] = Route.To(to);
