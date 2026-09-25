@@ -1,4 +1,4 @@
-namespace Apparition.Configuration.Nodes;
+namespace Apparition.Routing.Nodes;
 
 internal sealed class SceneNode<TIn, TOut>(CreateScene<TIn, TOut> factory) : ISceneNode
 	where TIn : notnull

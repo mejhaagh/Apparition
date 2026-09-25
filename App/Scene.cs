@@ -13,9 +13,9 @@ namespace Apparition;
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
 public static class Scene
 {
-	public static CreateScene<Unit, TKey> MenuSelection<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
+	public static IScene<TKey> MenuSelection<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
 		where TKey : notnull
-		=> _ => new Interactive<TKey>(MenuSelectionPlan(title, options));
+		=> new Interactive<TKey>(MenuSelectionPlan(title, options));
 
 	public static IScene<TResult> Stepped<T, TResult>(string title, IReadOnlyList<PlanningStepComponents<T>> steps, CombineResults<T, TResult> combine)
 		where T : notnull
@@ -44,7 +44,7 @@ public static class Scene
 		var allRows = new List<ILayoutElement>();
 		foreach (var step in stepsComponents)
 		{
-			var widgets = step.Widgets
+			var widgets = step.Projectors
 				.Select(projector => new Widget<T>(projector))
 				.ToArray();
 			allRows.Add(new HorizontalStack([.. widgets]));

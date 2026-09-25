@@ -1,4 +1,4 @@
-namespace Apparition.Configuration;
+namespace Apparition.Routing;
 
 internal interface ITraversal
 {

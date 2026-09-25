@@ -1,6 +1,6 @@
 using System.Reactive;
 
-namespace Apparition.Configuration;
+namespace Apparition.Routing;
 
 internal delegate TIn RouteTransform<in TOut, out TIn>(TOut data)
 	where TIn : notnull
@@ -8,6 +8,6 @@ internal delegate TIn RouteTransform<in TOut, out TIn>(TOut data)
 
 internal static class RouteTransform
 {
-	public static T None<T>(T x) => x;
+	public static T Identity<T>(T x) => x;
 	public static Unit Unit<TIn>(TIn x) => System.Reactive.Unit.Default;
 }

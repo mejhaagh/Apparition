@@ -1,33 +1,19 @@
-using System.Reactive;
-using Apparition.Mediation.Actuation.Actuators;
-using Apparition.Mediation.Projection.Projectors;
-using Apparition.Presentation;
 using Apparition.Presentation.LayoutElements;
+using Apparition.Sample.Components;
 using Apparition.Types;
 using Spectre.Console;
+using System.Reactive;
 
 namespace Apparition.Sample.Demos;
 
-internal static class LayoutsDemo
+internal sealed class LayoutsDemo : IFlow<Unit>
 {
-	private static readonly IReadOnlyList<string> Toppings = ["Cheese", "Pepperoni", "Veggie"];
+	private readonly Picker _picker = new(["Cheese", "Pepperoni", "Veggie"]);
 
-	extension(Application app)
-	{
-		public ISceneInput<Unit> CreateLayoutsDemo(ISceneInput<Unit> parent)
+	public FlowWiring<Unit> Create(Application app)
+		=> _picker.Build(app, widget =>
 		{
-			var result = app.AddScene(_ => Create());
-			app.AddRoute(result, parent);
-			return result;
-		}
-	}
-
-	private static IScene<Unit> Create()
-	{
-		var input = new Input<string>(new UpDownKeysSelector<string>(Toppings));
-		var widget = new Widget<string>(new MenuProjector<string>(Toppings, topping => topping));
-		var help = new Panel(new Markup("Use the arrow keys to move, Enter to select")).Header("Help").ToCenteredLayout();
-		var layout = new HorizontalStack(widget.ToCenteredLayout(), help).WithHeader("Layout composition — pick a topping");
-		return Scene.SingleStep(layout, input, [widget]);
-	}
+			var help = new Panel(new Markup("Use the arrow keys to move, Enter to select")).Header("Help").ToCenteredLayout();
+			return new HorizontalStack(widget.ToCenteredLayout(), help).WithHeader("Layout composition — pick a topping");
+		});
 }

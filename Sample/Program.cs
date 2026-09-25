@@ -2,6 +2,7 @@ using Apparition;
 using Apparition.Sample.Demos;
 using Apparition.Sample.Demos.Menu;
 using Apparition.Sample.Demos.SteppedWizard;
+using Apparition.Flows;
 using System.Text;
 using static Apparition.Scene;
 
@@ -9,7 +10,7 @@ Console.OutputEncoding = Encoding.UTF8;
 
 var app = new Application();
 
-var hub = app.AddScene(MenuSelection(
+var hub = app.AddScene(_ => MenuSelection(
 	"Apparition Sample — pick a demo type",
 	new Dictionary<DemoKey, string>
 	{
@@ -18,10 +19,10 @@ var hub = app.AddScene(MenuSelection(
 		[DemoKey.SteppedWizard] = "Stepped wizard",
 		[DemoKey.Exit] = "Exit",
 	}));
-app.AddOptionalRoute(DemoKey.Selection, hub, app.CreateMenuDemo(hub));
-app.AddOptionalRoute(DemoKey.Layouts, hub, app.CreateLayoutsDemo(hub));
-app.AddOptionalRoute(DemoKey.SteppedWizard, hub, app.CreateSteppedWizardDemo(hub));
-app.AddOptionalRoute(DemoKey.Exit, hub, Application.Exit);
+app.AddBranch(DemoKey.Selection, hub, new MenuDemo());
+app.AddBranch(DemoKey.Layouts, hub, new LayoutsDemo());
+app.AddBranch(DemoKey.SteppedWizard, hub, new SteppedWizardDemo());
+app.AddBranch(DemoKey.Exit, hub, new Exit());
 
 app.Start(hub);
 

@@ -1,27 +1,19 @@
 using Apparition.Types;
-using System.Reactive;
 
 namespace Apparition.Sample.Demos.SteppedWizard;
 
-internal static class WizardResultDemo
+internal sealed class WizardResultDemo : IFlow<MealOrder>
 {
 	private static readonly IReadOnlyDictionary<ContinueKey, string> Options = new Dictionary<ContinueKey, string>
 	{
 		[ContinueKey.Continue] = "Continue",
 	};
 
-	extension(Application app)
+	public FlowWiring<MealOrder> Create(Application app)
 	{
-		public ISceneInput<MealOrder> CreateWizardResultDemo(ISceneInput<Unit> parent)
-		{
-			var result = app.AddScene<MealOrder, ContinueKey>(order => 
-				Scene.MenuSelection(
-						$"You ordered a {order.Size} pizza with {order.Topping} — continue?",
-						Options)
-					.Invoke(Unit.Default));
-			app.AddOptionalRoute(ContinueKey.Continue, result, parent);
-			return result;
-		}
+		var result = app.AddScene<MealOrder, ContinueKey>(order =>
+			Scene.MenuSelection($"You ordered a {order.Size} pizza with {order.Topping} — continue?", Options));
+		return new FlowWiring<MealOrder>(result, [ReturnRule.On(ContinueKey.Continue, result)]);
 	}
 
 	private enum ContinueKey

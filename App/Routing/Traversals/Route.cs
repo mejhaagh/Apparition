@@ -1,12 +1,12 @@
 using Apparition.Types;
 
-namespace Apparition.Configuration.Traversals;
+namespace Apparition.Routing.Traversals;
 
 internal static class Route
 {
 	public static Route<T, T> To<T>(ISceneInput<T> to)
 		where T : notnull
-		=> new(to.Node, RouteTransform.None);
+		=> new(to.Node, RouteTransform.Identity);
 }
 
 internal sealed class Route<TOut, TIn>(NodeKey destination, RouteTransform<TOut, TIn> transform) : ITraversal

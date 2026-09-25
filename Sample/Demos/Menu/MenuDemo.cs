@@ -3,27 +3,23 @@ using System.Reactive;
 
 namespace Apparition.Sample.Demos.Menu;
 
-internal static class MenuDemo
+internal sealed class MenuDemo : IFlow<Unit>
 {
-	extension(Application app)
+	public FlowWiring<Unit> Create(Application app)
 	{
-		public ISceneInput<Unit> CreateMenuDemo(ISceneInput<Unit> parent)
-		{
-			var result = app.AddScene(Scene.MenuSelection(
-				"Selection menus — pick a style",
-				new Dictionary<Key, string>
-				{
-					[Key.MenuStyle] = "Menu style projector",
-					[Key.PanelStyle] = "Panel style projector",
-					[Key.Back] = "Back",
-				}));
+		var result = app.AddScene(_ => Scene.MenuSelection(
+			"Selection menus — pick a style",
+			new Dictionary<Key, string>
+			{
+				[Key.MenuStyle] = "Menu style projector",
+				[Key.PanelStyle] = "Panel style projector",
+				[Key.Back] = "Back",
+			}));
 
-			app.AddOptionalRoute(Key.MenuStyle, result, app.CreateMenuStyleDemo(result));
-			app.AddOptionalRoute(Key.PanelStyle, result, app.CreatePanelStyleDemo(result));
-			app.AddOptionalRoute(Key.Back, result, parent);
+		app.AddBranch(Key.MenuStyle, result, new MenuStyleDemo());
+		app.AddBranch(Key.PanelStyle, result, new PanelStyleDemo());
 
-			return result;
-		}
+		return new FlowWiring<Unit>(result, [ReturnRule.On(Key.Back, result)]);
 	}
 
 	private enum Key

@@ -6,26 +6,23 @@ using System.Reactive;
 
 namespace Apparition.Sample.Demos.SteppedWizard;
 
-internal static class SteppedWizardDemo
+internal sealed class SteppedWizardDemo : IFlow<Unit>
 {
 	private static readonly IReadOnlyList<string> Sizes = ["Small", "Medium", "Large"];
 	private static readonly IReadOnlyList<string> Toppings = ["Cheese", "Pepperoni", "Veggie"];
 
-	extension(Application app)
+	public FlowWiring<Unit> Create(Application app)
 	{
-		public ISceneInput<Unit> CreateSteppedWizardDemo(ISceneInput<Unit> parent)
-		{
-			var result = app.AddScene<Unit, MealOrder>(_ =>
-				Scene.Stepped<string, MealOrder>(
-					"Stepped wizard — build a pizza",
-					[
-						Step(Sizes),
-						Step(Toppings)
-					],
-					results => new MealOrder(results[0], results[1])));
-			app.AddRoute(result, app.CreateWizardResultDemo(parent));
-			return result;
-		}
+		var wizard = app.AddScene<Unit, MealOrder>(_ =>
+			Scene.Stepped<string, MealOrder>(
+				"Stepped wizard — build a pizza",
+				[
+					Step(Sizes),
+					Step(Toppings)
+				],
+				results => new MealOrder(results[0], results[1])));
+		var returns = app.AddContinuation(wizard, new WizardResultDemo());
+		return new FlowWiring<Unit>(wizard, returns);
 	}
 
 	private static PlanningStepComponents<string> Step(IReadOnlyList<string> options)

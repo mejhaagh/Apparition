@@ -1,9 +1,9 @@
 using System.Reactive;
 using Apparition.Types;
 
-namespace Apparition.Configuration.Traversals;
+namespace Apparition.Routing.Traversals;
 
-internal sealed class OptionalRoute<TOut, TKey, TIn>(
+internal sealed class KeyedRoute<TOut, TKey, TIn>(
 	TKey key, NodeKey destination,
 	RouteTransform<TOut, TKey> getKey, RouteTransform<TOut, TIn> getInput,
 	ITraversal toExtend) : ITraversal
@@ -19,9 +19,9 @@ internal sealed class OptionalRoute<TOut, TKey, TIn>(
 			: toExtend.ToNext(data);
 }
 
-internal static class OptionalRoute
+internal static class KeyedRoute
 {
-	public static OptionalRoute<TKey, TKey, Unit> ToKeyed<TKey>(TKey key, ISceneInput<Unit> to, ITraversal toExtend)
+	public static KeyedRoute<TKey, TKey, Unit> To<TKey>(TKey key, ISceneInput<Unit> to, ITraversal toExtend)
 		where TKey : notnull
-		=> new(key, to.Node, RouteTransform.None, RouteTransform.Unit, toExtend);
+		=> new(key, to.Node, RouteTransform.Identity, RouteTransform.Unit, toExtend);
 }

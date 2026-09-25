@@ -1,4 +1,4 @@
-namespace Apparition.Configuration.Traversals;
+namespace Apparition.Routing.Traversals;
 
 internal sealed class DeadEnd : ITraversal
 {
