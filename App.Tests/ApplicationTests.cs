@@ -159,8 +159,8 @@ internal sealed class ApplicationTests
 		var menuScene = menu.Register(app);
 		var itemScene = item.Register(app);
 		app.AddBranch(9, itemScene, new GoTo<Unit>(hubScene));
-		app.AddBranch(5, menuScene, new StubFlow<Unit>(new FlowWiring<Unit>(itemScene, [])));
-		app.AddBranch(1, hubScene, new StubFlow<Unit>(new FlowWiring<Unit>(menuScene, [])));
+		app.AddBranch(5, menuScene, new StubFlow<Unit>(FlowWiring.ReturnOn(8, itemScene)));
+		app.AddBranch(1, hubScene, new StubFlow<Unit>(FlowWiring.ReturnOn(8, menuScene)));
 		app.AddBranch(0, hubScene, new Exit());
 
 		app.Start(hubScene);
@@ -182,7 +182,7 @@ internal sealed class ApplicationTests
 		var hubScene = hub.Register(app);
 		var menuScene = menu.Register(app);
 		app.AddBranch(5, menuScene, new Continuation<Unit, Unit>(item.Create, new GoTo<Unit>(hubScene)));
-		app.AddBranch(1, hubScene, new StubFlow<Unit>(new FlowWiring<Unit>(menuScene, [])));
+		app.AddBranch(1, hubScene, new StubFlow<Unit>(FlowWiring.ReturnOn(8, menuScene)));
 		app.AddBranch(0, hubScene, new Exit());
 
 		app.Start(hubScene);
