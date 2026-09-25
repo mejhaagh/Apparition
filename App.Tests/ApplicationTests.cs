@@ -82,7 +82,7 @@ internal sealed class ApplicationTests
 		var child = new TrackingScene<Unit, Unit>();
 		var hubScene = hub.Register(app);
 		var childScene = child.Register(app);
-		var flow = new StubFlow<Unit>(new FlowWiring<Unit>(childScene, [ReturnRule.After(childScene)]));
+		var flow = new StubFlow<Unit>(FlowWiring.ReturnAfter(childScene));
 		app.AddBranch(1, hubScene, flow);
 
 		Assert.That(() => app.AddBranch(2, hubScene, flow), Throws.InvalidOperationException.With.Message.Contains("already connected"));
@@ -97,7 +97,7 @@ internal sealed class ApplicationTests
 		var item = new TrackingScene<Unit, Unit>(Default);
 		var hubScene = hub.Register(app);
 		var menuScene = menu.Register(app);
-		var wiring = new FlowWiring<Unit>(menuScene, [ReturnRule.On(9, menuScene)]);
+		var wiring = FlowWiring.ReturnOn(9, menuScene);
 		app.AddBranch(5, menuScene, item.AsReturningFlow());
 		app.AddBranch(1, hubScene, new StubFlow<Unit>(wiring));
 		app.AddBranch(0, hubScene, new Exit());

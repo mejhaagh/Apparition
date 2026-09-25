@@ -19,7 +19,7 @@ internal sealed class MenuDemo : IFlow<Unit>
 		app.AddBranch(Key.MenuStyle, result, new MenuStyleDemo());
 		app.AddBranch(Key.PanelStyle, result, new PanelStyleDemo());
 
-		return new FlowWiring<Unit>(result, [ReturnRule.On(Key.Back, result)]);
+		return FlowWiring.ReturnOn(Key.Back, result);
 	}
 
 	private enum Key

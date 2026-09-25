@@ -12,13 +12,9 @@ internal sealed class SteppedWizardDemo : IFlow<Unit>
 	private static readonly IReadOnlyList<string> Sizes = ["Small", "Medium", "Large"];
 	private static readonly IReadOnlyList<string> Toppings = ["Cheese", "Pepperoni", "Veggie"];
 
-	public FlowWiring<Unit> Create(Application app)
-	{
-		var wizard = new Continuation<Unit, MealOrder>(
-			_ => CreateSteps(),
-			new WizardResultDemo());
-		return wizard.Create(app);
-	}
+	private readonly Continuation<Unit, MealOrder> _wizard = new(_ => CreateSteps(), new WizardResultDemo());
+
+	public FlowWiring<Unit> Create(Application app) => _wizard.Create(app);
 
 	private static IScene<MealOrder> CreateSteps() => Scene.Stepped<string, MealOrder>(
 		"Stepped wizard — build a pizza",

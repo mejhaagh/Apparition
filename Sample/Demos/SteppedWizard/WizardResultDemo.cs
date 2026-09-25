@@ -13,7 +13,7 @@ internal sealed class WizardResultDemo : IFlow<MealOrder>
 	{
 		var result = app.AddScene<MealOrder, Key>(order =>
 			Scene.MenuSelection($"You ordered a {order.Size} pizza with {order.Topping} — continue?", Options));
-		return new FlowWiring<MealOrder>(result, [ReturnRule.On(Key.Continue, result)]);
+		return FlowWiring.ReturnOn(Key.Continue, result);
 	}
 
 	private enum Key

@@ -48,7 +48,7 @@ internal static class TrackingScene
 		public FlowWiring<TIn> Create(Application app)
 		{
 			var handle = scene.Register(app);
-			return new FlowWiring<TIn>(handle, [ReturnRule.After(handle)]);
+			return FlowWiring.ReturnAfter(handle);
 		}
 	}
 }

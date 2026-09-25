@@ -13,7 +13,7 @@ internal sealed class Picker(IReadOnlyList<string> options, CreateProjector crea
 	public FlowWiring<Unit> Create(Application app)
 	{
 		var scene = app.AddScene(_ => CreateScene());
-		return new FlowWiring<Unit>(scene, [ReturnRule.After(scene)]);
+		return FlowWiring.ReturnAfter(scene);
 	}
 
 	private IScene<Unit> CreateScene()
