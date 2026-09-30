@@ -24,6 +24,7 @@ internal sealed class SteppedWizardDemo : IFlow<Unit>
 		],
 		results => new MealOrder(results[0], results[1]));
 
-	private static PlanningStepComponents<string> Step(IReadOnlyList<string> options)
-		=> new(new Input<string>(new UpDownKeysSelector<string>(options)), [new MenuProjector<string>(options, option => option)]);
+	private static PlanningStepComponents<string> Step(IReadOnlyList<string> options) => new(
+		new Input<string>(new UpDownKeysSelector<string>(options)),
+		[new MenuProjector<string>(options, option => option)]);
 }
