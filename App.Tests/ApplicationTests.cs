@@ -210,5 +210,39 @@ internal sealed class ApplicationTests
 		Assert.That(target.ReceivedInputs, Is.EqualTo([42]));
 	}
 
+	[Test]
+	public void HubBranchReturnsBackToHub()
+	{
+		var app = CreateApplication();
+		var root = new TrackingScene<Unit, int>(1, 0);
+		var menu = new TrackingScene<Unit, int>(5, 9);
+		var item = new TrackingScene<Unit, Unit>(Default);
+		var rootScene = root.Register(app);
+		app.AddBranch(1, rootScene, CreateHub(menu, 9, (5, item.AsReturningFlow())));
+		app.AddBranch(0, rootScene, new Exit());
+
+		app.Start(rootScene);
+
+		Assert.That(menu.ReceivedInputs, Is.EqualTo([Default, Default]));
+	}
+
+	[Test]
+	public void HubBackKeyReturnsToParent()
+	{
+		var app = CreateApplication();
+		var root = new TrackingScene<Unit, int>(1, 0);
+		var menu = new TrackingScene<Unit, int>(9);
+		var rootScene = root.Register(app);
+		app.AddBranch(1, rootScene, CreateHub(menu, 9));
+		app.AddBranch(0, rootScene, new Exit());
+
+		app.Start(rootScene);
+
+		Assert.That(root.ReceivedInputs, Is.EqualTo([Default, Default]));
+	}
+
 	private static Application CreateApplication() => new();
+
+	private static Hub<int> CreateHub(TrackingScene<Unit, int> scene, int back, params (int Key, IFlow<Unit> Flow)[] branches)
+		=> new(scene.Create, branches.ToDictionary(branch => branch.Key, branch => branch.Flow), back);
 }
