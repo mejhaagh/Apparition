@@ -54,6 +54,18 @@ public sealed class Application
 	}
 
 	/// <summary>
+	/// Runs the application from <paramref name="root"/> until an exit is reached.
+	/// Returning from <paramref name="root"/> exits the application.
+	/// </summary>
+	public void Start(IFlow<Unit> root)
+	{
+		var wiring = root.Create(this);
+		foreach (var rule in wiring.Returns)
+			rule.ConnectTo(this, ExitNode);
+		Start(wiring.Start);
+	}
+
+	/// <summary>
 	/// Runs the application from <paramref name="start"/> until an exit is reached.
 	/// </summary>
 	public void Start(ISceneInput<Unit> start)

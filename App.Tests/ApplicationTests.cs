@@ -241,6 +241,17 @@ internal sealed class ApplicationTests
 		Assert.That(root.ReceivedInputs, Is.EqualTo([Default, Default]));
 	}
 
+	[Test]
+	public void ReturningFromRootFlowExits()
+	{
+		var app = CreateApplication();
+		var root = new TrackingScene<Unit, int>(9);
+
+		app.Start(CreateHub(root, 9));
+
+		Assert.That(root.ReceivedInputs, Is.EqualTo([Default]));
+	}
+
 	private static Application CreateApplication() => new();
 
 	private static Hub<int> CreateHub(TrackingScene<Unit, int> scene, int back, params (int Key, IFlow<Unit> Flow)[] branches)
