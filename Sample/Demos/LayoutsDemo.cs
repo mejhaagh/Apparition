@@ -1,21 +1,19 @@
+using Apparition.Flows;
 using Apparition.Mediation.Projection.Projectors;
 using Apparition.Presentation;
 using Apparition.Presentation.LayoutElements;
 using Apparition.Sample.Components;
-using Apparition.Types;
 using Spectre.Console;
 using System.Reactive;
 
 namespace Apparition.Sample.Demos;
 
-internal sealed class LayoutsDemo : IFlow<Unit>
+internal static class LayoutsDemo
 {
-	private readonly Picker _picker = new(
+	public static IFlow<Unit> Create() => new Terminus<Unit>(_ => Picker.Create(
 		["Cheese", "Pepperoni", "Veggie"],
 		toppings => new MenuProjector<string>(toppings, topping => topping),
-		Arrange);
-
-	public FlowWiring<Unit> Create(Application app) => _picker.Create(app);
+		Arrange));
 
 	private static ILayoutElement Arrange(Widget<string> widget)
 	{

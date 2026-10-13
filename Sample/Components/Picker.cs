@@ -1,22 +1,15 @@
 using Apparition.Mediation.Actuation.Actuators;
 using Apparition.Presentation;
-using Apparition.Types;
 using System.Reactive;
 
 namespace Apparition.Sample.Components;
 
-/// <summary>
-/// A flow of a single scene where the user picks one of <paramref name="options"/>, then returns to the parent.
-/// </summary>
-internal sealed class Picker(IReadOnlyList<string> options, CreateProjector createProjector, ArrangeLayout arrange) : IFlow<Unit>
+internal static class Picker
 {
-	public FlowWiring<Unit> Create(Application app)
-	{
-		var scene = app.AddScene(_ => CreateScene());
-		return FlowWiring.ReturnAfter(scene);
-	}
-
-	private IScene<Unit> CreateScene()
+	/// <summary>
+	/// A scene where the user picks one of <paramref name="options"/>.
+	/// </summary>
+	public static IScene<Unit> Create(IReadOnlyList<string> options, CreateProjector createProjector, ArrangeLayout arrange)
 	{
 		var input = new Input<string>(new UpDownKeysSelector<string>(options));
 		var widget = new Widget<string>(createProjector(options));

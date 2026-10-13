@@ -16,8 +16,8 @@ internal sealed class MenuDemo : IFlow<Unit>
 				[Key.Back] = "Back",
 			}));
 
-		app.AddBranch(Key.MenuStyle, result, new MenuStyleDemo());
-		app.AddBranch(Key.PanelStyle, result, new PanelStyleDemo());
+		app.AddBranch(Key.MenuStyle, result, MenuStyleDemo.Create());
+		app.AddBranch(Key.PanelStyle, result, PanelStyleDemo.Create());
 
 		return FlowWiring.ReturnOn(Key.Back, result);
 	}

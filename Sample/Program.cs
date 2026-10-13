@@ -20,7 +20,7 @@ var hub = app.AddScene(_ => MenuSelection(
 		[DemoKey.Exit] = "Exit",
 	}));
 app.AddBranch(DemoKey.Selection, hub, new MenuDemo());
-app.AddBranch(DemoKey.Layouts, hub, new LayoutsDemo());
+app.AddBranch(DemoKey.Layouts, hub, LayoutsDemo.Create());
 app.AddBranch(DemoKey.SteppedWizard, hub, new SteppedWizardDemo());
 app.AddBranch(DemoKey.Exit, hub, new Exit());
 
