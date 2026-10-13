@@ -19,7 +19,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Mediation\Mediation.csproj" />
     <Compile Include="..\Reactive\**\*.cs" Exclude="..\Reactive\obj\**;..\Reactive\bin\**" LinkBase="Reactive" />
-    <Compile Include="..\Spectre\**\*.cs" Exclude="..\Spectre\obj\**;..\Spectre\bin\**" LinkBase="Spectre" />
   </ItemGroup>
 
   <ItemGroup>
