@@ -1,5 +1,4 @@
 using Apparition.Presentation;
-using Apparition.Presentation.LayoutElements;
 
 namespace Apparition.Sample.Components;
 
