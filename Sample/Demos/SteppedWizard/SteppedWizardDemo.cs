@@ -7,14 +7,12 @@ using System.Reactive;
 
 namespace Apparition.Sample.Demos.SteppedWizard;
 
-internal sealed class SteppedWizardDemo : IFlow<Unit>
+internal static class SteppedWizardDemo
 {
 	private static readonly IReadOnlyList<string> Sizes = ["Small", "Medium", "Large"];
 	private static readonly IReadOnlyList<string> Toppings = ["Cheese", "Pepperoni", "Veggie"];
 
-	private readonly Continuation<Unit, MealOrder> _wizard = new(_ => CreateSteps(), new WizardResultDemo());
-
-	public FlowWiring<Unit> Create(Application app) => _wizard.Create(app);
+	public static IFlow<Unit> Create() => new Continuation<Unit, MealOrder>(_ => CreateSteps(), WizardResultDemo.Create());
 
 	private static IScene<MealOrder> CreateSteps() => Scene.Stepped<string, MealOrder>(
 		"Stepped wizard — build a pizza",
