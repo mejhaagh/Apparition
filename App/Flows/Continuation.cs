@@ -1,4 +1,5 @@
 using Apparition.Types;
+using System.Reactive;
 
 namespace Apparition.Flows;
 
@@ -10,11 +11,10 @@ public sealed class Continuation<TIn, TOut>(CreateScene<TIn, TOut> scene, IFlow<
 	where TIn : notnull
 	where TOut : notnull
 {
-	public FlowWiring<TIn> Create(Application app)
+	public ISceneInput<TIn> Create(Application app, ISceneInput<Unit> parent)
 	{
 		var first = app.AddScene(scene);
-		var wiring = next.Create(app);
-		app.Connect(first, wiring.Start);
-		return new FlowWiring<TIn>(first, wiring.Returns);
+		app.Connect(first, next.Create(app, parent));
+		return first;
 	}
 }

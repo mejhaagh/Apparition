@@ -1,4 +1,5 @@
 using Apparition.Types;
+using System.Reactive;
 
 namespace Apparition;
 
@@ -10,8 +11,8 @@ public interface IFlow<TIn>
 	where TIn : notnull
 {
 	/// <summary>
-	/// Registers the scenes of this flow and their connections in <paramref name="app"/>.
-	/// The returned wiring tells the caller where the flow starts and how it returns, so the caller can connect it to its own scenes.
+	/// Registers the scenes of this flow and their connections in <paramref name="app"/>, so that returning from it leads into <paramref name="parent"/>.
+	/// The returned input is where the flow starts, so the caller can lead into it from its own scenes.
 	/// </summary>
-	FlowWiring<TIn> Create(Application app);
+	ISceneInput<TIn> Create(Application app, ISceneInput<Unit> parent);
 }

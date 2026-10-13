@@ -11,11 +11,12 @@ public sealed class Hub<TKey>(CreateScene<Unit, TKey> scene, IReadOnlyDictionary
 	: IFlow<Unit>
 	where TKey : struct
 {
-	public FlowWiring<Unit> Create(Application app)
+	public ISceneInput<Unit> Create(Application app, ISceneInput<Unit> parent)
 	{
 		var hub = app.AddScene(scene);
 		foreach ((TKey key, var branch) in branches)
 			app.AddBranch(key, hub, branch);
-		return FlowWiring.ReturnOn(back, hub);
+		app.ConnectKeyed(back, hub, parent);
+		return hub;
 	}
 }

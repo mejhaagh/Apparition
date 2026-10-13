@@ -46,12 +46,7 @@ public sealed class Application
 	/// </summary>
 	public void AddBranch<TKey>(TKey key, SceneHandle<Unit, TKey> parent, IFlow<Unit> flow)
 		where TKey : struct
-	{
-		var wiring = flow.Create(this);
-		ConnectKeyed(key, parent, wiring.Start);
-		foreach (var rule in wiring.Returns)
-			rule.ConnectTo(this, parent);
-	}
+		=> ConnectKeyed(key, parent, flow.Create(this, parent));
 
 	/// <summary>
 	/// Runs the application from <paramref name="root"/> until an exit is reached.
@@ -59,11 +54,7 @@ public sealed class Application
 	/// </summary>
 	public void Start(IFlow<Unit> root)
 	{
-		var wiring = root.Create(this);
-		foreach (var rule in wiring.Returns)
-			rule.ConnectTo(this, ExitNode);
-
-		var state = new RoutingState(wiring.Start.Node, Unit.Default);
+		var state = new RoutingState(root.Create(this, ExitNode).Node, Unit.Default);
 		while (state.Node != ExitNode.Node)
 		{
 			AnsiConsole.Clear();

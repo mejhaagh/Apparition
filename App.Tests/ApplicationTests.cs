@@ -141,9 +141,11 @@ internal sealed class ApplicationTests
 		var hub = new TrackingScene<Unit, int>(1);
 		var start = new TrackingScene<Unit, int>(42);
 		var target = new TrackingScene<int, Unit>(Default);
-		var targetWiring = target.AsExitingFlow().Create(app);
+		var hubScene = hub.Register(app);
+		var targetStart = target.AsExitingFlow().Create(app, hubScene);
+		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetStart)));
 
-		app.Start(CreateHub(hub, 0, (1, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetWiring.Start)))));
+		app.Start(new GoTo<Unit>(hubScene));
 
 		Assert.That(target.ReceivedInputs, Is.EqualTo([42]));
 	}

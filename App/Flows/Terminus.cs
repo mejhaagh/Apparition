@@ -9,9 +9,10 @@ namespace Apparition.Flows;
 public class Terminus<TIn>(CreateScene<TIn, Unit> createScene) : IFlow<TIn>
 	where TIn : notnull
 {
-	public FlowWiring<TIn> Create(Application app)
+	public ISceneInput<TIn> Create(Application app, ISceneInput<Unit> parent)
 	{
 		var scene = app.AddScene(createScene);
-		return FlowWiring.ReturnAfter(scene);
+		app.Connect(scene, parent);
+		return scene;
 	}
 }

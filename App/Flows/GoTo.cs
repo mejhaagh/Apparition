@@ -1,4 +1,5 @@
 using Apparition.Types;
+using System.Reactive;
 
 namespace Apparition.Flows;
 
@@ -9,5 +10,5 @@ namespace Apparition.Flows;
 public sealed class GoTo<TIn>(ISceneInput<TIn> target) : IFlow<TIn>
 	where TIn : notnull
 {
-	public FlowWiring<TIn> Create(Application app) => FlowWiring.GoTo(target);
+	public ISceneInput<TIn> Create(Application app, ISceneInput<Unit> parent) => target;
 }
