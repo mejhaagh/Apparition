@@ -11,7 +11,7 @@ public sealed class Hub<TKey>(CreateScene<Unit, TKey> scene, IReadOnlyDictionary
 	: IFlow<Unit>
 	where TKey : struct
 {
-	public ISceneInput<Unit> Create(Application app, ISceneInput<Unit> parent)
+	public ISceneInput<Unit> PlugInto(Application app, ISceneInput<Unit> parent)
 	{
 		var hub = app.AddScene(scene);
 		foreach ((TKey key, var branch) in branches)

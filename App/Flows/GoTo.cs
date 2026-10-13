@@ -10,5 +10,5 @@ namespace Apparition.Flows;
 public sealed class GoTo<TIn>(ISceneInput<TIn> target) : IFlow<TIn>
 	where TIn : notnull
 {
-	public ISceneInput<TIn> Create(Application app, ISceneInput<Unit> parent) => target;
+	public ISceneInput<TIn> PlugInto(Application app, ISceneInput<Unit> parent) => target;
 }

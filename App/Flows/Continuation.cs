@@ -11,10 +11,10 @@ public sealed class Continuation<TIn, TOut>(CreateScene<TIn, TOut> scene, IFlow<
 	where TIn : notnull
 	where TOut : notnull
 {
-	public ISceneInput<TIn> Create(Application app, ISceneInput<Unit> parent)
+	public ISceneInput<TIn> PlugInto(Application app, ISceneInput<Unit> parent)
 	{
 		var first = app.AddScene(scene);
-		app.Connect(first, next.Create(app, parent));
+		app.Connect(first, next.PlugInto(app, parent));
 		return first;
 	}
 }

@@ -142,7 +142,7 @@ internal sealed class ApplicationTests
 		var start = new TrackingScene<Unit, int>(42);
 		var target = new TrackingScene<int, Unit>(Default);
 		var hubScene = hub.Register(app);
-		var targetStart = target.AsExitingFlow().Create(app, hubScene);
+		var targetStart = target.AsExitingFlow().PlugInto(app, hubScene);
 		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetStart)));
 
 		app.Start(new GoTo<Unit>(hubScene));
