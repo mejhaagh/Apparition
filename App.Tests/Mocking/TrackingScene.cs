@@ -39,16 +39,6 @@ internal static class TrackingScene
 		/// <summary>
 		/// A flow that enters this scene and then returns to its parent.
 		/// </summary>
-		public IFlow<TIn> AsReturningFlow() => new ReturningFlow<TIn>(scene);
-	}
-
-	private sealed class ReturningFlow<TIn>(TrackingScene<TIn, Unit> scene) : IFlow<TIn>
-		where TIn : notnull
-	{
-		public FlowWiring<TIn> Create(Application app)
-		{
-			var handle = scene.Register(app);
-			return FlowWiring.ReturnAfter(handle);
-		}
+		public IFlow<TIn> AsReturningFlow() => new Terminus<TIn>(scene.Create);
 	}
 }

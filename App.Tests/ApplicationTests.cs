@@ -1,6 +1,5 @@
 using Apparition.Flows;
 using Apparition.Tests.Mocking;
-using Apparition.Types;
 using NUnit.Framework;
 using System.Reactive;
 using static System.Reactive.Unit;
@@ -16,10 +15,8 @@ internal sealed class ApplicationTests
 		var app = CreateApplication();
 		var hub = new TrackingScene<Unit, int>(1);
 		var child = new TrackingScene<Unit, Unit>(Default);
-		var hubScene = hub.Register(app);
-		app.AddBranch(1, hubScene, child.AsExitingFlow());
 
-		app.Start(hubScene);
+		app.Start(CreateHub(hub, 0, (1, child.AsExitingFlow())));
 
 		Assert.That(child.ReceivedInputs, Is.EqualTo([Default]));
 	}
@@ -31,11 +28,8 @@ internal sealed class ApplicationTests
 		var hub = new TrackingScene<Unit, int>(1);
 		var first = new TrackingScene<Unit, Unit>(Default);
 		var second = new TrackingScene<Unit, Unit>(Default);
-		var hubScene = hub.Register(app);
-		app.AddBranch(1, hubScene, first.AsExitingFlow());
-		app.AddBranch(2, hubScene, second.AsExitingFlow());
 
-		app.Start(hubScene);
+		app.Start(CreateHub(hub, 0, (1, first.AsExitingFlow()), (2, second.AsExitingFlow())));
 
 		using (Assert.EnterMultipleScope())
 		{
@@ -49,66 +43,23 @@ internal sealed class ApplicationTests
 	{
 		var app = CreateApplication();
 		var hub = new TrackingScene<Unit, int>(3);
-		var hubScene = hub.Register(app);
-		app.AddBranch(1, hubScene, new Exit());
 
-		Assert.That(() => app.Start(hubScene), Throws.InvalidOperationException.With.Message.Contains("Dead end"));
+		Assert.That(() => app.Start(CreateHub(hub, 0, (1, new Exit()))), Throws.InvalidOperationException.With.Message.Contains("Dead end"));
 	}
 
 	[Test]
-	public void ReturnAfterSceneLeadsBackToParent()
+	public void TerminusLeadsBackToParent()
 	{
 		var app = CreateApplication();
 		var hub = new TrackingScene<Unit, int>(1, 0);
 		var child = new TrackingScene<Unit, Unit>(Default);
-		var hubScene = hub.Register(app);
-		app.AddBranch(1, hubScene, child.AsReturningFlow());
-		app.AddBranch(0, hubScene, new Exit());
 
-		app.Start(hubScene);
+		app.Start(CreateHub(hub, 0, (1, child.AsReturningFlow())));
 
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(hub.ReceivedInputs, Is.EqualTo([Default, Default]), "hub");
 			Assert.That(child.ReceivedInputs, Is.EqualTo([Default]), "child");
-		}
-	}
-
-	[Test]
-	public void ReturningFromAlreadyConnectedSceneThrows()
-	{
-		var app = CreateApplication();
-		var hub = new TrackingScene<Unit, int>();
-		var child = new TrackingScene<Unit, Unit>();
-		var hubScene = hub.Register(app);
-		var childScene = child.Register(app);
-		var flow = new StubFlow<Unit>(FlowWiring.ReturnAfter(childScene));
-		app.AddBranch(1, hubScene, flow);
-
-		Assert.That(() => app.AddBranch(2, hubScene, flow), Throws.InvalidOperationException.With.Message.Contains("already connected"));
-	}
-
-	[Test]
-	public void KeyedReturnLeadsBackOnlyOnItsKey()
-	{
-		var app = CreateApplication();
-		var hub = new TrackingScene<Unit, int>(1, 0);
-		var menu = new TrackingScene<Unit, int>(5, 9);
-		var item = new TrackingScene<Unit, Unit>(Default);
-		var hubScene = hub.Register(app);
-		var menuScene = menu.Register(app);
-		var wiring = FlowWiring.ReturnOn(9, menuScene);
-		app.AddBranch(5, menuScene, item.AsReturningFlow());
-		app.AddBranch(1, hubScene, new StubFlow<Unit>(wiring));
-		app.AddBranch(0, hubScene, new Exit());
-
-		app.Start(hubScene);
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(hub.ReceivedInputs, Is.EqualTo([Default, Default]), "hub");
-			Assert.That(menu.ReceivedInputs, Is.EqualTo([Default, Default]), "menu");
-			Assert.That(item.ReceivedInputs, Is.EqualTo([Default]), "item");
 		}
 	}
 
@@ -119,10 +70,8 @@ internal sealed class ApplicationTests
 		var hub = new TrackingScene<Unit, int>(1);
 		var start = new TrackingScene<Unit, int>(42);
 		var next = new TrackingScene<int, Unit>(Default);
-		var hubScene = hub.Register(app);
-		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, next.AsExitingFlow()));
 
-		app.Start(hubScene);
+		app.Start(CreateHub(hub, 0, (1, new Continuation<Unit, int>(start.Create, next.AsExitingFlow()))));
 
 		Assert.That(next.ReceivedInputs, Is.EqualTo([42]));
 	}
@@ -134,11 +83,8 @@ internal sealed class ApplicationTests
 		var hub = new TrackingScene<Unit, int>(1, 0);
 		var continuation = new TrackingScene<Unit, int>(7);
 		var result = new TrackingScene<int, Unit>(Default);
-		var hubScene = hub.Register(app);
-		app.AddBranch(1, hubScene, new Continuation<Unit, int>(continuation.Create, result.AsReturningFlow()));
-		app.AddBranch(0, hubScene, new Exit());
 
-		app.Start(hubScene);
+		app.Start(CreateHub(hub, 0, (1, new Continuation<Unit, int>(continuation.Create, result.AsReturningFlow()))));
 
 		using (Assert.EnterMultipleScope())
 		{
@@ -156,14 +102,10 @@ internal sealed class ApplicationTests
 		var menu = new TrackingScene<Unit, int>(5);
 		var item = new TrackingScene<Unit, int>(9);
 		var hubScene = hub.Register(app);
-		var menuScene = menu.Register(app);
-		var itemScene = item.Register(app);
-		app.AddBranch(9, itemScene, new GoTo<Unit>(hubScene));
-		app.AddBranch(5, menuScene, new StubFlow<Unit>(FlowWiring.ReturnOn(8, itemScene)));
-		app.AddBranch(1, hubScene, new StubFlow<Unit>(FlowWiring.ReturnOn(8, menuScene)));
+		app.AddBranch(1, hubScene, CreateHub(menu, 8, (5, CreateHub(item, 8, (9, new GoTo<Unit>(hubScene))))));
 		app.AddBranch(0, hubScene, new Exit());
 
-		app.Start(hubScene);
+		app.Start(new GoTo<Unit>(hubScene));
 
 		using (Assert.EnterMultipleScope())
 		{
@@ -180,12 +122,10 @@ internal sealed class ApplicationTests
 		var menu = new TrackingScene<Unit, int>(5);
 		var item = new TrackingScene<Unit, Unit>(Default);
 		var hubScene = hub.Register(app);
-		var menuScene = menu.Register(app);
-		app.AddBranch(5, menuScene, new Continuation<Unit, Unit>(item.Create, new GoTo<Unit>(hubScene)));
-		app.AddBranch(1, hubScene, new StubFlow<Unit>(FlowWiring.ReturnOn(8, menuScene)));
+		app.AddBranch(1, hubScene, CreateHub(menu, 8, (5, new Continuation<Unit, Unit>(item.Create, new GoTo<Unit>(hubScene)))));
 		app.AddBranch(0, hubScene, new Exit());
 
-		app.Start(hubScene);
+		app.Start(new GoTo<Unit>(hubScene));
 
 		using (Assert.EnterMultipleScope())
 		{
@@ -201,11 +141,9 @@ internal sealed class ApplicationTests
 		var hub = new TrackingScene<Unit, int>(1);
 		var start = new TrackingScene<Unit, int>(42);
 		var target = new TrackingScene<int, Unit>(Default);
-		var hubScene = hub.Register(app);
 		var targetWiring = target.AsExitingFlow().Create(app);
-		app.AddBranch(1, hubScene, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetWiring.Start)));
 
-		app.Start(hubScene);
+		app.Start(CreateHub(hub, 0, (1, new Continuation<Unit, int>(start.Create, new GoTo<int>(targetWiring.Start)))));
 
 		Assert.That(target.ReceivedInputs, Is.EqualTo([42]));
 	}
@@ -217,11 +155,8 @@ internal sealed class ApplicationTests
 		var root = new TrackingScene<Unit, int>(1, 0);
 		var menu = new TrackingScene<Unit, int>(5, 9);
 		var item = new TrackingScene<Unit, Unit>(Default);
-		var rootScene = root.Register(app);
-		app.AddBranch(1, rootScene, CreateHub(menu, 9, (5, item.AsReturningFlow())));
-		app.AddBranch(0, rootScene, new Exit());
 
-		app.Start(rootScene);
+		app.Start(CreateHub(root, 0, (1, CreateHub(menu, 9, (5, item.AsReturningFlow())))));
 
 		Assert.That(menu.ReceivedInputs, Is.EqualTo([Default, Default]));
 	}
@@ -232,11 +167,8 @@ internal sealed class ApplicationTests
 		var app = CreateApplication();
 		var root = new TrackingScene<Unit, int>(1, 0);
 		var menu = new TrackingScene<Unit, int>(9);
-		var rootScene = root.Register(app);
-		app.AddBranch(1, rootScene, CreateHub(menu, 9));
-		app.AddBranch(0, rootScene, new Exit());
 
-		app.Start(rootScene);
+		app.Start(CreateHub(root, 0, (1, CreateHub(menu, 9))));
 
 		Assert.That(root.ReceivedInputs, Is.EqualTo([Default, Default]));
 	}
