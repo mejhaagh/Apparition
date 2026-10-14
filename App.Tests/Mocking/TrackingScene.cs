@@ -1,6 +1,5 @@
 using Apparition.Flows;
 using Apparition.Presentation;
-using Apparition.Types;
 using System.Reactive;
 
 namespace Apparition.Tests.Mocking;
@@ -16,8 +15,6 @@ internal sealed class TrackingScene<TIn, TOut>(params TOut[] outputs)
 	private readonly List<TIn> _receivedInputs = [];
 
 	public IReadOnlyList<TIn> ReceivedInputs => _receivedInputs;
-
-	public SceneHandle<TIn, TOut> Register(Application app) => app.AddScene<TIn, TOut>(Create);
 
 	public IScene<TOut> Create(TIn input)
 	{

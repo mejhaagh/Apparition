@@ -81,7 +81,6 @@ The built-in Flows (`Apparition.Flows`) cover the common shapes:
 | `Terminus<TIn>` | Enters a Scene, then returns. The end of a branch. |
 | `Continuation<TIn, TOut>` | Enters a Scene and continues into the next Flow with its output. Returning from the next Flow returns from this one. |
 | `Hub<TKey>` | Enters a selection Scene and branches into the Flow matching its output. Returning from a branch leads back to the hub; the `back` key returns from the hub. |
-| `GoTo<TIn>` | Leads straight into an already registered Scene (e.g. an ancestor hub) and never returns. |
 | `Exit` | Exits the application. |
 
 ### Application (`App`)
