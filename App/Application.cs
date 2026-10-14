@@ -16,8 +16,8 @@ public sealed class Application : IHost
 	/// </summary>
 	public void Start(IFlow<Unit> root)
 	{
-		var state = new RoutingState(root.PlugInto(_graph, RoutingGraph.ExitNode).Node, Unit.Default);
-		while (state.Node != RoutingGraph.ExitNode.Node)
+		var state = new RoutingState(root.PlugInto(_graph, ISceneGraph.ExitNode).Node, Unit.Default);
+		while (state.Node != ISceneGraph.ExitNode.Node)
 		{
 			AnsiConsole.Clear();
 			state = _graph.Traverse(state);

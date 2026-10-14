@@ -14,8 +14,6 @@ internal sealed class RoutingGraph : ISceneGraph
 	private readonly Dictionary<TraversalKey, ITraversal> _traversals = new();
 	private readonly Dictionary<NodeKey, TraversalKey> _outgoing = new();
 
-	public static ISceneInput<Unit> ExitNode { get; } = SceneHandle.CreateNew<Unit, Unit>();
-
 	public SceneHandle<TIn, TOut> AddScene<TIn, TOut>(CreateScene<TIn, TOut> factory)
 		where TIn : notnull
 		where TOut : notnull

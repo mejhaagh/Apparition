@@ -6,5 +6,5 @@ namespace Apparition.Flows;
 
 public sealed class Exit : IFlow<Unit>
 {
-	ISceneInput<Unit> IFlow<Unit>.PlugInto(ISceneGraph graph, ISceneInput<Unit> parent) => RoutingGraph.ExitNode;
+	ISceneInput<Unit> IFlow<Unit>.PlugInto(ISceneGraph graph, ISceneInput<Unit> parent) => ISceneGraph.ExitNode;
 }
