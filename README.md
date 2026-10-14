@@ -12,6 +12,20 @@ Consuming applications must set the console output encoding to UTF-8 before runn
 Console.OutputEncoding = Encoding.UTF8;
 ```
 
+An application is described as a tree of Flows and started from its root Flow:
+
+```csharp
+var root = new Hub<MenuKey>(
+	_ => Scene.MenuSelection("Main menu", labels),
+	new Dictionary<MenuKey, IFlow<Unit>>
+	{
+		[MenuKey.About] = new Terminus<Unit>(_ => Scene.Message("About", "Apparition sample")),
+	},
+	MenuKey.Exit);
+
+new Application().Start(root);
+```
+
 See `Sample/Program.cs` for a runnable example.
 
 ---
@@ -19,7 +33,7 @@ See `Sample/Program.cs` for a runnable example.
 ## Layers
 
 ### `Apparition.App`
-The host layer. Owns the terminal, navigates between Scenes, and manages the application lifecycle from launch to exit.
+The host layer. Owns the terminal, navigates between Scenes, and manages the application lifecycle from launch to exit. Navigation is described declaratively as Flows (`Apparition.Flows`), which the Application turns into an internal routing graph (`Apparition.Routing`).
 
 ### `Apparition.Presentation`
 The view shell. Everything that touches the actual terminal — rendering, layout, console/keyboard I/O, and the orchestration that wires an interaction together (`Plan`, `Scene`). Presentation never contains domain-translation logic itself; it delegates that to Mediation.
@@ -57,8 +71,21 @@ A single interaction session. A Plan wires an Input to its Widgets, keeps them i
 ### Scene (`Presentation`)
 A screen. The unit of navigation — what the user moves to and from. A Scene arranges layout elements and executes a Plan. Its outcome can lead to another Scene, forming a navigable application. A Scene assumes full ownership of the console for its lifetime; the Application clears the console before each Scene runs.
 
+### Flow (`App`)
+A part of the application's navigation (`IFlow<TIn>`): the connected Scenes it consists of, where it starts, and how it returns. Flows nest — a Flow returns to whatever it was branched from — so a whole application is one tree of Flows. Scenes are passed to Flows as `CreateScene` factories, so a fresh Scene instance is created each time it is entered.
+
+The built-in Flows (`Apparition.Flows`) cover the common shapes:
+
+| Flow | Behaviour |
+|---|---|
+| `Terminus<TIn>` | Enters a Scene, then returns. The end of a branch. |
+| `Continuation<TIn, TOut>` | Enters a Scene and continues into the next Flow with its output. Returning from the next Flow returns from this one. |
+| `Hub<TKey>` | Enters a selection Scene and branches into the Flow matching its output. Returning from a branch leads back to the hub; the `back` key returns from the hub. |
+| `GoTo<TIn>` | Leads straight into an already registered Scene (e.g. an ancestor hub) and never returns. |
+| `Exit` | Exits the application. |
+
 ### Application (`App`)
-The host. An Application owns the terminal, starts the first Scene, and manages the lifecycle from launch to exit. It is the entry point the user runs.
+The host. An Application owns the terminal, runs a root Flow via `Start(IFlow<Unit>)`, and manages the lifecycle from launch to exit — returning from the root Flow exits the application. It is the entry point the user runs. While starting, each Flow registers its Scenes and their connections in the Application (`PlugInto`), which then routes from Scene to Scene based on their outputs.
 
 ---
 
@@ -66,14 +93,15 @@ The host. An Application owns the terminal, starts the first Scene, and manages 
 
 ```
 App
-  └─ Application runs a Scene (or a chain of Scenes, routed by Application)
-       └─ Scene (Presentation) arranges layout elements and executes a Plan
-            └─ Plan (Presentation) wires an Input to one or more Widgets
-                 ├─ Input (Presentation) responds to keystrokes
-                 │    └─ IActuator (Mediation.Actuation) decides what the keystroke means,
-                 │                                        may call into the domain model
-                 └─ Widget (Presentation) is a layout element that observes a value and re-renders
-                      └─ IProjector (Mediation.Projection) decides how to render the current value
+  └─ Application starts a root Flow and routes between its Scenes
+       └─ Flow (App) connects Scenes and nested Flows (Hub, Continuation, Terminus, …)
+            └─ Scene (Presentation) arranges layout elements and executes a Plan
+                 └─ Plan (Presentation) wires an Input to one or more Widgets
+                      ├─ Input (Presentation) responds to keystrokes
+                      │    └─ IActuator (Mediation.Actuation) decides what the keystroke means,
+                      │                                        may call into the domain model
+                      └─ Widget (Presentation) is a layout element that observes a value and re-renders
+                           └─ IProjector (Mediation.Projection) decides how to render the current value
 ```
 
 Static content that does not change in response to user input is not a Widget — it is rendered directly as a plain renderable and placed as a layout element.
