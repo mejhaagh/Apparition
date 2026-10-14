@@ -1,3 +1,4 @@
+using Apparition.Routing;
 using Apparition.Types;
 using System.Reactive;
 
@@ -9,10 +10,10 @@ namespace Apparition.Flows;
 public class Terminus<TIn>(CreateScene<TIn, Unit> createScene) : IFlow<TIn>
 	where TIn : notnull
 {
-	public ISceneInput<TIn> PlugInto(Application app, ISceneInput<Unit> parent)
+	ISceneInput<TIn> IFlow<TIn>.PlugInto(RoutingGraph graph, ISceneInput<Unit> parent)
 	{
-		var scene = app.AddScene(createScene);
-		app.Connect(scene, parent);
+		var scene = graph.AddScene(createScene);
+		graph.Connect(scene, parent);
 		return scene;
 	}
 }

@@ -1,3 +1,4 @@
+using Apparition.Routing;
 using Apparition.Types;
 using System.Reactive;
 
@@ -11,10 +12,10 @@ public sealed class Continuation<TIn, TOut>(CreateScene<TIn, TOut> scene, IFlow<
 	where TIn : notnull
 	where TOut : notnull
 {
-	public ISceneInput<TIn> PlugInto(Application app, ISceneInput<Unit> parent)
+	ISceneInput<TIn> IFlow<TIn>.PlugInto(RoutingGraph graph, ISceneInput<Unit> parent)
 	{
-		var first = app.AddScene(scene);
-		app.Connect(first, next.PlugInto(app, parent));
+		var first = graph.AddScene(scene);
+		graph.Connect(first, next.PlugInto(graph, parent));
 		return first;
 	}
 }

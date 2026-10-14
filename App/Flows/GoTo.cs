@@ -1,3 +1,4 @@
+using Apparition.Routing;
 using Apparition.Types;
 using System.Reactive;
 
@@ -10,5 +11,5 @@ namespace Apparition.Flows;
 public sealed class GoTo<TIn>(ISceneInput<TIn> target) : IFlow<TIn>
 	where TIn : notnull
 {
-	public ISceneInput<TIn> PlugInto(Application app, ISceneInput<Unit> parent) => target;
+	ISceneInput<TIn> IFlow<TIn>.PlugInto(RoutingGraph graph, ISceneInput<Unit> parent) => target;
 }

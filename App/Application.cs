@@ -1,6 +1,4 @@
 using Apparition.Routing;
-using Apparition.Routing.Nodes;
-using Apparition.Routing.Traversals;
 using Apparition.Types;
 using JetBrains.Annotations;
 using Spectre.Console;
@@ -11,11 +9,14 @@ namespace Apparition;
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
 public sealed class Application
 {
-	private readonly Dictionary<NodeKey, ISceneNode> _nodes = new();
-	private readonly Dictionary<TraversalKey, ITraversal> _traversals = new();
-	private readonly Dictionary<NodeKey, TraversalKey> _outgoing = new();
+	private readonly RoutingGraph _graph;
 
-	internal static ISceneInput<Unit> ExitNode { get; } = SceneHandle.CreateNew<Unit, Unit>();
+	public Application()
+		: this(new RoutingGraph())
+	{
+	}
+
+	internal Application(RoutingGraph graph) => _graph = graph;
 
 	/// <summary>
 	/// Registers a scene.
@@ -24,13 +25,7 @@ public sealed class Application
 	public SceneHandle<TIn, TOut> AddScene<TIn, TOut>(CreateScene<TIn, TOut> factory)
 		where TIn : notnull
 		where TOut : notnull
-	{
-		var handle = SceneHandle.CreateNew<TIn, TOut>();
-		_nodes[handle.Node] = new SceneNode<TIn, TOut>(factory);
-		_traversals[handle.ToNext] = new DeadEnd();
-		_outgoing[handle.Node] = handle.ToNext;
-		return handle;
-	}
+		=> _graph.AddScene(factory);
 
 	/// <summary>
 	/// Registers a scene that takes no input.
@@ -46,7 +41,7 @@ public sealed class Application
 	/// </summary>
 	public void AddBranch<TKey>(TKey key, SceneHandle<Unit, TKey> parent, IFlow<Unit> flow)
 		where TKey : struct
-		=> ConnectKeyed(key, parent, flow.PlugInto(this, parent));
+		=> _graph.AddBranch(key, parent, flow);
 
 	/// <summary>
 	/// Runs the application from <paramref name="root"/> until an exit is reached.
@@ -54,32 +49,11 @@ public sealed class Application
 	/// </summary>
 	public void Start(IFlow<Unit> root)
 	{
-		var state = new RoutingState(root.PlugInto(this, ExitNode).Node, Unit.Default);
-		while (state.Node != ExitNode.Node)
+		var state = new RoutingState(root.PlugInto(_graph, RoutingGraph.ExitNode).Node, Unit.Default);
+		while (state.Node != RoutingGraph.ExitNode.Node)
 		{
 			AnsiConsole.Clear();
-			state = Traverse(state);
+			state = _graph.Traverse(state);
 		}
 	}
-
-	internal void Connect<T>(ISceneOutput<T> from, ISceneInput<T> to)
-		where T : notnull
-	{
-		if (_traversals[from.ToNext] is not DeadEnd)
-			throw new InvalidOperationException("Scene output is already connected; connecting it again would silently replace its route.");
-
-		_traversals[from.ToNext] = Route.To(to);
-	}
-
-	internal void ConnectKeyed<TKey>(TKey key, ISceneOutput<TKey> from, ISceneInput<Unit> to)
-		where TKey : struct
-		=> _traversals[from.ToNext] = KeyedRoute.To(key, to, _traversals[from.ToNext]);
-
-	private RoutingState Traverse(RoutingState state)
-		=> ToNext(state, _outgoing[state.Node]);
-
-	private RoutingState ToNext(RoutingState current, TraversalKey traversal)
-		=> _traversals[traversal]
-			.ToNext(_nodes[current.Node]
-				.Run(current.Result));
 }

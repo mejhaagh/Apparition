@@ -1,3 +1,4 @@
+using Apparition.Routing;
 using Apparition.Types;
 using System.Reactive;
 
@@ -11,12 +12,12 @@ public sealed class Hub<TKey>(CreateScene<Unit, TKey> scene, IReadOnlyDictionary
 	: IFlow<Unit>
 	where TKey : struct
 {
-	public ISceneInput<Unit> PlugInto(Application app, ISceneInput<Unit> parent)
+	ISceneInput<Unit> IFlow<Unit>.PlugInto(RoutingGraph graph, ISceneInput<Unit> parent)
 	{
-		var hub = app.AddScene(scene);
+		var hub = graph.AddScene(scene);
 		foreach ((TKey key, var branch) in branches)
-			app.AddBranch(key, hub, branch);
-		app.ConnectKeyed(back, hub, parent);
+			graph.AddBranch(key, hub, branch);
+		graph.ConnectKeyed(back, hub, parent);
 		return hub;
 	}
 }
