@@ -15,5 +15,5 @@ public interface IFlow<in TIn>
 	/// Registers the scenes of this flow and their connections in <paramref name="graph"/>, so that returning from it leads into <paramref name="parent"/>.
 	/// The returned input is where the flow starts, so the caller can lead into it from its own scenes.
 	/// </summary>
-	internal ISceneInput<TIn> PlugInto(RoutingGraph graph, ISceneInput<Unit> parent);
+	internal ISceneInput<TIn> PlugInto(ISceneGraph graph, ISceneInput<Unit> parent);
 }

@@ -12,11 +12,11 @@ public sealed class Hub<TKey>(CreateScene<Unit, TKey> scene, IReadOnlyDictionary
 	: IFlow<Unit>
 	where TKey : struct
 {
-	ISceneInput<Unit> IFlow<Unit>.PlugInto(RoutingGraph graph, ISceneInput<Unit> parent)
+	ISceneInput<Unit> IFlow<Unit>.PlugInto(ISceneGraph graph, ISceneInput<Unit> parent)
 	{
 		var hub = graph.AddScene(scene);
 		foreach ((TKey key, var branch) in branches)
-			graph.AddBranch(key, hub, branch);
+			graph.ConnectKeyed(key, hub, branch.PlugInto(graph, hub));
 		graph.ConnectKeyed(back, hub, parent);
 		return hub;
 	}

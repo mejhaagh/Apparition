@@ -10,7 +10,7 @@ namespace Apparition.Flows;
 public class Terminus<TIn>(CreateScene<TIn, Unit> createScene) : IFlow<TIn>
 	where TIn : notnull
 {
-	ISceneInput<TIn> IFlow<TIn>.PlugInto(RoutingGraph graph, ISceneInput<Unit> parent)
+	ISceneInput<TIn> IFlow<TIn>.PlugInto(ISceneGraph graph, ISceneInput<Unit> parent)
 	{
 		var scene = graph.AddScene(createScene);
 		graph.Connect(scene, parent);

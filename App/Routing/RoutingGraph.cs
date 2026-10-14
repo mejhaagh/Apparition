@@ -8,7 +8,7 @@ namespace Apparition.Routing;
 /// <summary>
 /// The scenes of an application and the routes between them, as registered by its flows.
 /// </summary>
-internal sealed class RoutingGraph
+internal sealed class RoutingGraph : ISceneGraph
 {
 	private readonly Dictionary<NodeKey, ISceneNode> _nodes = new();
 	private readonly Dictionary<TraversalKey, ITraversal> _traversals = new();
@@ -16,10 +16,6 @@ internal sealed class RoutingGraph
 
 	public static ISceneInput<Unit> ExitNode { get; } = SceneHandle.CreateNew<Unit, Unit>();
 
-	/// <summary>
-	/// Registers a scene.
-	/// A new scene instance is created with a given input every time it is entered.
-	/// </summary>
 	public SceneHandle<TIn, TOut> AddScene<TIn, TOut>(CreateScene<TIn, TOut> factory)
 		where TIn : notnull
 		where TOut : notnull
@@ -30,14 +26,6 @@ internal sealed class RoutingGraph
 		_outgoing[handle.Node] = handle.ToNext;
 		return handle;
 	}
-
-	/// <summary>
-	/// Branches from <paramref name="parent"/> into <paramref name="flow"/> when it outputs <paramref name="key"/>.
-	/// The flow's return is forwarded back into <paramref name="parent"/>.
-	/// </summary>
-	public void AddBranch<TKey>(TKey key, SceneHandle<Unit, TKey> parent, IFlow<Unit> flow)
-		where TKey : struct
-		=> ConnectKeyed(key, parent, flow.PlugInto(this, parent));
 
 	public void Connect<T>(ISceneOutput<T> from, ISceneInput<T> to)
 		where T : notnull

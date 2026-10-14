@@ -12,7 +12,7 @@ public sealed class Continuation<TIn, TOut>(CreateScene<TIn, TOut> scene, IFlow<
 	where TIn : notnull
 	where TOut : notnull
 {
-	ISceneInput<TIn> IFlow<TIn>.PlugInto(RoutingGraph graph, ISceneInput<Unit> parent)
+	ISceneInput<TIn> IFlow<TIn>.PlugInto(ISceneGraph graph, ISceneInput<Unit> parent)
 	{
 		var first = graph.AddScene(scene);
 		graph.Connect(first, next.PlugInto(graph, parent));
