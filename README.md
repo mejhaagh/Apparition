@@ -15,13 +15,13 @@ Console.OutputEncoding = Encoding.UTF8;
 An application is described as a tree of Flows and started from its root Flow:
 
 ```csharp
-var root = new Hub<MenuKey>(
+var root = new RootHub<MenuKey>(
 	_ => Scene.MenuSelection("Main menu", labels),
 	new Dictionary<MenuKey, IFlow<Unit>>
 	{
 		[MenuKey.About] = new Terminus<Unit>(_ => Scene.Message("About", "Apparition sample")),
-	},
-	MenuKey.Exit);
+		[MenuKey.Exit] = new Exit(),
+	});
 
 new Application().Start(root);
 ```
@@ -80,7 +80,8 @@ The built-in Flows (`Apparition.Flows`) cover the common shapes. The set is clos
 |---|---|
 | `Terminus<TIn>` | Enters a Scene, then returns. The end of a branch. |
 | `Continuation<TIn, TOut>` | Enters a Scene and continues into the next Flow with its output. Returning from the next Flow returns from this one. |
-| `Hub<TKey>` | Enters a selection Scene and branches into the Flow matching its output. Returning from a branch leads back to the hub; the `back` key returns from the hub. |
+| `Hub<TKey>` | Enters a selection Scene and branches into the Flow matching its output. Returning from a branch leads back to the hub; the `back` key returns from the hub, e.g. to go up from a nested menu. |
+| `RootHub<TKey>` | Like `Hub`, but never returns, e.g. as the root of an application. It is left through a branch such as `Exit`. |
 | `Exit` | Exits the application. |
 
 ### Host (`App`)

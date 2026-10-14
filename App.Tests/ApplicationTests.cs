@@ -130,8 +130,23 @@ internal sealed class ApplicationTests
 		Assert.That(root.ReceivedInputs, Is.EqualTo([Default]));
 	}
 
+	[Test]
+	public void RootHubLeavesThroughExitBranch()
+	{
+		var app = CreateApplication();
+		var root = new TrackingScene<Unit, int>(1, 0);
+		var child = new TrackingScene<Unit, Unit>(Default);
+
+		app.Start(CreateRootHub(root, (1, child.AsReturningFlow()), (0, new Exit())));
+
+		Assert.That(root.ReceivedInputs, Is.EqualTo([Default, Default]));
+	}
+
 	private static Application CreateApplication() => new();
 
 	private static Hub<int> CreateHub(TrackingScene<Unit, int> scene, int back, params (int Key, IFlow<Unit> Flow)[] branches)
 		=> new(scene.Create, branches.ToDictionary(branch => branch.Key, branch => branch.Flow), back);
+
+	private static RootHub<int> CreateRootHub(TrackingScene<Unit, int> scene, params (int Key, IFlow<Unit> Flow)[] branches)
+		=> new(scene.Create, branches.ToDictionary(branch => branch.Key, branch => branch.Flow));
 }

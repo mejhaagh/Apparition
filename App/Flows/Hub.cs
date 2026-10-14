@@ -1,3 +1,4 @@
+using Apparition.Flows.Helpers;
 using Apparition.Routing;
 using Apparition.Types;
 using System.Reactive;
@@ -14,9 +15,7 @@ public sealed class Hub<TKey>(CreateScene<Unit, TKey> scene, IReadOnlyDictionary
 {
 	ISceneInput<Unit> IFlow<Unit>.PlugInto(ISceneGraph graph, ISceneInput<Unit> parent)
 	{
-		var hub = graph.AddScene(scene);
-		foreach ((TKey key, var branch) in branches)
-			graph.ConnectKeyed(key, hub, branch.PlugInto(graph, hub));
+		var hub = graph.AddHub(scene, branches);
 		graph.ConnectKeyed(back, hub, parent);
 		return hub;
 	}

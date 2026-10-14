@@ -26,13 +26,13 @@ var branches = new Dictionary<DemoKey, IFlow<Unit>>
 	[DemoKey.Selection] = MenuDemo.Create(),
 	[DemoKey.Layouts] = LayoutsDemo.Create(),
 	[DemoKey.SteppedWizard] = SteppedWizardDemo.Create(),
+	[DemoKey.Exit] = new Exit(),
 };
-var root = new Hub<DemoKey>(_ =>
+var root = new RootHub<DemoKey>(_ =>
 		MenuSelection(
 			"Apparition Sample — pick a demo type",
 			menuLabels),
-	branches,
-	DemoKey.Exit);
+	branches);
 host.Start(root);
 
 internal enum DemoKey

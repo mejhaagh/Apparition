@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Run application": {
+      "commandName": "Project"
+    },
+    "Export flow map": {
+      "commandName": "Project",
+      "commandLineArgs": "--map"
+    }
+  }
+}
