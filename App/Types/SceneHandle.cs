@@ -2,7 +2,7 @@ using System.Reactive;
 
 namespace Apparition.Types;
 
-public sealed record SceneHandle<TIn, TOut> : ISceneInput<TIn>, ISceneOutput<TOut>
+internal sealed record SceneHandle<TIn, TOut> : ISceneInput<TIn>, ISceneOutput<TOut>
 	where TIn : notnull
 	where TOut : notnull
 {

@@ -1,5 +1,6 @@
 using Apparition;
 using Apparition.Flows;
+using Apparition.Mapping;
 using Apparition.Sample.Demos;
 using Apparition.Sample.Demos.Menu;
 using Apparition.Sample.Demos.SteppedWizard;
@@ -9,7 +10,9 @@ using static Apparition.Scene;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-var app = new Application();
+IHost host = args.Contains("--map")
+	? new FlowMapExport(Path.Combine(AppContext.BaseDirectory, "flow-map.mmd"))
+	: new Application();
 
 var menuLabels = new Dictionary<DemoKey, string>
 {
@@ -30,7 +33,7 @@ var root = new Hub<DemoKey>(_ =>
 			menuLabels),
 	branches,
 	DemoKey.Exit);
-app.Start(root);
+host.Start(root);
 
 internal enum DemoKey
 {

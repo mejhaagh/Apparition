@@ -74,7 +74,7 @@ A screen. The unit of navigation — what the user moves to and from. A Scene ar
 ### Flow (`App`)
 A part of the application's navigation (`IFlow<TIn>`): the connected Scenes it consists of, where it starts, and how it returns. Flows nest — a Flow returns to whatever it was branched from — so a whole application is one tree of Flows. Scenes are passed to Flows as `CreateScene` factories, so a fresh Scene instance is created each time it is entered.
 
-The built-in Flows (`Apparition.Flows`) cover the common shapes:
+The built-in Flows (`Apparition.Flows`) cover the common shapes. The set is closed: applications compose these Flows, but cannot implement `IFlow` themselves.
 
 | Flow | Behaviour |
 |---|---|
@@ -83,8 +83,13 @@ The built-in Flows (`Apparition.Flows`) cover the common shapes:
 | `Hub<TKey>` | Enters a selection Scene and branches into the Flow matching its output. Returning from a branch leads back to the hub; the `back` key returns from the hub. |
 | `Exit` | Exits the application. |
 
-### Application (`App`)
-The host. An Application owns the terminal, runs a root Flow via `Start(IFlow<Unit>)`, and manages the lifecycle from launch to exit — returning from the root Flow exits the application. It is the entry point the user runs. While starting, each Flow registers its Scenes and their connections in the Application (`PlugInto`), which then routes from Scene to Scene based on their outputs.
+### Host (`App`)
+An `IHost` consumes the navigation of an application through a single member, `Start(IFlow<Unit> root)`. There are two hosts:
+
+- **`Application`** runs the navigation. It owns the terminal and manages the lifecycle from launch to exit — returning from the root Flow exits the application. It is the entry point the user runs. While starting, each Flow registers its Scenes and their connections in an internal routing graph, which then routes from Scene to Scene based on their outputs.
+- **`FlowMapExport`** (`Apparition.Mapping`) writes the navigation as a Mermaid flowchart to `flow-map.mmd` in the output folder, or to a given path, without creating any Scene. Scenes are labelled by how they are reached: the Hub key that branches into them, or the type a Continuation passes into them. It is meant for developers and power users who want an overview of the whole navigation.
+
+Because both are an `IHost`, an application can choose one at startup, e.g. `IHost host = args.Contains("--map") ? new FlowMapExport() : new Application();` — the Sample does exactly this.
 
 ---
 
