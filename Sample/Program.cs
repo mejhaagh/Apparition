@@ -2,8 +2,6 @@ using Apparition;
 using Apparition.Flows;
 using Apparition.Mapping;
 using Apparition.Sample.Demos;
-using Apparition.Sample.Demos.Menu;
-using Apparition.Sample.Demos.SteppedWizard;
 using System.Reactive;
 using System.Text;
 using static Apparition.Scene;
