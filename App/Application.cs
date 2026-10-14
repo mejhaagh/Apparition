@@ -1,4 +1,5 @@
 using Apparition.Routing;
+using Apparition.Types;
 using JetBrains.Annotations;
 using Spectre.Console;
 using System.Reactive;
@@ -16,8 +17,8 @@ public sealed class Application : IHost
 	/// </summary>
 	public void Start(IFlow<Unit> root)
 	{
-		var state = new RoutingState(root.PlugInto(_graph, ISceneGraph.ExitNode).Node, Unit.Default);
-		while (state.Node != ISceneGraph.ExitNode.Node)
+		var state = new RoutingState(root.PlugInto(_graph, SceneHandle.ExitNode).Node, Unit.Default);
+		while (state.Node != SceneHandle.ExitNode.Node)
 		{
 			AnsiConsole.Clear();
 			state = _graph.Traverse(state);

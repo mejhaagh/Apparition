@@ -1,4 +1,4 @@
-using Apparition.Routing;
+using Apparition.Types;
 using JetBrains.Annotations;
 using System.Reactive;
 
@@ -28,7 +28,7 @@ public sealed class FlowMapExport : IHost
 	public void Start(IFlow<Unit> root)
 	{
 		var map = new FlowMap();
-		var start = root.PlugInto(map, ISceneGraph.ExitNode);
+		var start = root.PlugInto(map, SceneHandle.ExitNode);
 		File.WriteAllText(_path, map.ToMermaid(start));
 	}
 }

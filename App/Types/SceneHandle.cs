@@ -1,3 +1,5 @@
+using System.Reactive;
+
 namespace Apparition.Types;
 
 public sealed record SceneHandle<TIn, TOut> : ISceneInput<TIn>, ISceneOutput<TOut>
@@ -19,6 +21,11 @@ public sealed record SceneHandle<TIn, TOut> : ISceneInput<TIn>, ISceneOutput<TOu
 
 internal static class SceneHandle
 {
+	/// <summary>
+	/// The input that exits the application when it is led into.
+	/// </summary>
+	public static ISceneInput<Unit> ExitNode { get; } = CreateNew<Unit, Unit>();
+
 	public static SceneHandle<TIn, TOut> CreateNew<TIn, TOut>()
 		where TIn : notnull
 		where TOut : notnull

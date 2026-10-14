@@ -9,11 +9,6 @@ namespace Apparition.Routing;
 internal interface ISceneGraph
 {
 	/// <summary>
-	/// The input that exits the application when it is led into.
-	/// </summary>
-	static ISceneInput<Unit> ExitNode { get; } = SceneHandle.CreateNew<Unit, Unit>();
-
-	/// <summary>
 	/// Registers a scene.
 	/// A new scene instance is created with a given input every time it is entered.
 	/// </summary>

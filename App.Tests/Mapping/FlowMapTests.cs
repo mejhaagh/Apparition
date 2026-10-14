@@ -1,7 +1,7 @@
 using Apparition.Flows;
 using Apparition.Mapping;
-using Apparition.Routing;
 using Apparition.Tests.Mocking;
+using Apparition.Types;
 using NUnit.Framework;
 using System.Reactive;
 
@@ -92,7 +92,7 @@ internal sealed class FlowMapTests
 	private static string Map(IFlow<Unit> root)
 	{
 		var map = new FlowMap();
-		return map.ToMermaid(root.PlugInto(map, ISceneGraph.ExitNode));
+		return map.ToMermaid(root.PlugInto(map, SceneHandle.ExitNode));
 	}
 
 	private static Hub<int> CreateHub(TrackingScene<Unit, int> scene, int back, params (int Key, IFlow<Unit> Flow)[] branches)

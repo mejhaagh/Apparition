@@ -54,7 +54,7 @@ internal sealed class FlowMap : ISceneGraph
 	}
 
 	private string Id(NodeKey node)
-		=> node == ISceneGraph.ExitNode.Node
+		=> node == SceneHandle.ExitNode.Node
 			? ExitId
 			: $"n{_scenes.IndexOf(node)}";
 
