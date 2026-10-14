@@ -6,7 +6,7 @@ using System.Reactive;
 namespace Apparition;
 
 [UsedImplicitly(ImplicitUseTargetFlags.Members)]
-public sealed class Application
+public sealed class Application : IHost
 {
 	private readonly RoutingGraph _graph = new();
 
