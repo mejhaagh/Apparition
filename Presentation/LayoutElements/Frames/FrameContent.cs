@@ -9,6 +9,8 @@ internal static class FrameContentExtensions
 {
 	extension(FrameContent)
 	{
+		public static Layout Fill(IRenderable renderable) => new(renderable);
+
 		public static Layout Center(IRenderable renderable)
 			=> FrameContent.Align(renderable, HorizontalAlignment.Center, VerticalAlignment.Middle);
 

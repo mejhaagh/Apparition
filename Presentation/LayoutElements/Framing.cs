@@ -12,6 +12,8 @@ public static class Framing
 
 	extension(IRenderable content)
 	{
+		public ILayoutElement ToLayout() => new ContentFraming(content, FrameContent.Fill);
+
 		public ILayoutElement ToCenteredLayout() => new ContentFraming(content, FrameContent.Center);
 	}
 }
