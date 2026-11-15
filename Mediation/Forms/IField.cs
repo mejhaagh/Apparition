@@ -1,0 +1,17 @@
+namespace Apparition.Mediation.Forms;
+
+/// <summary>
+/// A value collected by a form, edited as text. A field identifies its own value in the form's result.
+/// </summary>
+public interface IField
+{
+	/// <summary>
+	/// Whether <paramref name="text"/> may be held while editing, possibly before it is complete.
+	/// </summary>
+	internal bool Accepts(string text);
+}
+
+public interface IField<T> : IField
+{
+	internal bool TryParse(string text, out T value);
+}
