@@ -9,9 +9,13 @@ public interface IField
 	/// Whether <paramref name="text"/> may be held while editing, possibly before it is complete.
 	/// </summary>
 	internal bool Accepts(string text);
+
+	internal bool CanParse(string text);
 }
 
 public interface IField<T> : IField
 {
 	internal bool TryParse(string text, out T value);
+
+	bool IField.CanParse(string text) => TryParse(text, out _);
 }
