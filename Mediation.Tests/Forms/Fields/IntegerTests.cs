@@ -66,5 +66,13 @@ internal sealed class IntegerTests
 		Assert.That(value, Is.EqualTo(-42));
 	}
 
+	[Test]
+	public void NegativeNumberFormatsAsDigitsWithLeadingMinus()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Format(-12), Is.EqualTo("-12"));
+	}
+
 	private static IField<int> CreateField() => new Integer();
 }

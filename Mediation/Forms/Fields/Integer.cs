@@ -7,6 +7,7 @@ internal sealed class Integer : IField<int>
 	bool IField.Accepts(string text) => text is "" or "-" || TryParse(text, out _);
 
 	bool IField<int>.TryParse(string text, out int value) => TryParse(text, out value);
+	string IField<int>.Format(int value) => value.ToString(CultureInfo.InvariantCulture);
 
 	private static bool TryParse(string text, out int value)
 		=> int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);

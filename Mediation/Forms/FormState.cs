@@ -11,8 +11,8 @@ public sealed record FormState(ImmutableList<IField> Fields, ImmutableList<strin
 	internal bool IsSubmitSelected => Selected == SubmitIndex;
 	internal string SelectedText => Texts[Selected];
 
-	public static FormState Start(IReadOnlyList<IField> fields)
-		=> new([.. fields], [.. fields.Select(_ => string.Empty)], 0);
+	public static FormState Start(IReadOnlyList<FormEntry> entries)
+		=> new([.. entries.Select(entry => entry.Field)], [.. entries.Select(entry => entry.InitialText)], 0);
 }
 
 public static class FormSubmission

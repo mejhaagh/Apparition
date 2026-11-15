@@ -146,5 +146,6 @@ internal sealed class FormStateTests
 		Assert.That(filled.CanSubmit(), Is.False);
 	}
 
-	private static FormState CreateState(params IField[] fields) => FormState.Start(fields);
+	private static FormState CreateState(params IField[] fields)
+		=> FormState.Start([.. fields.Select(field => new FormEntry(field, string.Empty))]);
 }

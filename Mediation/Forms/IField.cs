@@ -16,6 +16,7 @@ public interface IField
 public interface IField<T> : IField
 {
 	internal bool TryParse(string text, out T value);
+	internal string Format(T value);
 
 	bool IField.CanParse(string text) => TryParse(text, out _);
 }

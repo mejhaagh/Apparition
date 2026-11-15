@@ -34,5 +34,13 @@ internal sealed class FreeTextTests
 		Assert.That(value, Is.EqualTo("Bob"));
 	}
 
+	[Test]
+	public void TextFormatsUnchanged()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Format("Bob"), Is.EqualTo("Bob"));
+	}
+
 	private static IField<string> CreateField() => new FreeText();
 }
