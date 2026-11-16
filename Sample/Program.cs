@@ -17,6 +17,7 @@ var menuLabels = new Dictionary<DemoKey, string>
 	[DemoKey.Selection] = "Selection menus",
 	[DemoKey.Layouts] = "Layout composition",
 	[DemoKey.SteppedWizard] = "Stepped wizard",
+	[DemoKey.Form] = "Form",
 	[DemoKey.Exit] = "Exit",
 };
 var branches = new Dictionary<DemoKey, IFlow<Unit>>
@@ -24,6 +25,7 @@ var branches = new Dictionary<DemoKey, IFlow<Unit>>
 	[DemoKey.Selection] = MenuDemo.Create(),
 	[DemoKey.Layouts] = LayoutsDemo.Create(),
 	[DemoKey.SteppedWizard] = SteppedWizardDemo.Create(),
+	[DemoKey.Form] = FormDemo.Create(),
 	[DemoKey.Exit] = new Exit(),
 };
 var root = new RootHub<DemoKey>(_ =>
@@ -38,5 +40,6 @@ internal enum DemoKey
 	Selection,
 	Layouts,
 	SteppedWizard,
+	Form,
 	Exit
 }
