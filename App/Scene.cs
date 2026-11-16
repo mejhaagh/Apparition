@@ -42,6 +42,12 @@ public static class Scene
     public static IScene<Unit> Message(string title, string message)
         => new Interactive<Unit>(new Acknowledgement(MessageLayout(title, message)));
 
+    /// <summary>
+    /// A scene that shows <paramref name="bars"/> as a horizontal bar graph and completes once the user presses Enter.
+    /// </summary>
+    public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars)
+        => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars)));
+
     private static SingleStep<TKey> MenuSelectionPlan<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
         where TKey : notnull
     {
@@ -68,6 +74,17 @@ public static class Scene
         => new Rows(new Text(message), new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
             .ToCenteredLayout()
             .WithHeader(title);
+
+    private static ILayoutElement BarGraphLayout(string title, IReadOnlyList<Bar> bars)
+    {
+        const int graphWidth = 60;
+        var graph = bars.Aggregate(
+            new BarChart().Width(graphWidth),
+            (chart, bar) => chart.AddItem(Markup.Escape(bar.Label), bar.Value));
+        return new Rows(graph, new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
+            .ToCenteredLayout()
+            .WithHeader(title);
+    }
 
     private static IPlan<TResult> SteppedPlan<T, TResult>(string title, IReadOnlyList<PlanningStepComponents<T>> stepsComponents, CombineResults<T, TResult> combine)
         where T : notnull
