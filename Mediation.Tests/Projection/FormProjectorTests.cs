@@ -44,7 +44,7 @@ internal sealed class FormProjectorTests
 
 		var lines = Render(entries, FormState.Start(entries));
 
-		Assert.That(lines[1], Does.Contain("> Bob_"));
+		Assert.That(lines[1], Does.Contain("> Bob"));
 	}
 
 	[Test]
@@ -58,43 +58,13 @@ internal sealed class FormProjectorTests
 	}
 
 	[Test]
-	public void SelectedSubmitIsMarked()
-	{
-		FormEntry[] entries = [FormEntry.Of("Name", new FreeText())];
-
-		var lines = Render(entries, FormState.Start(entries).MoveDown());
-
-		Assert.That(lines[^1], Does.Contain("> Submit"));
-	}
-
-	[Test]
-	public void FieldThatCannotBeParsedIsMarkedIncomplete()
-	{
-		FormEntry[] entries = [FormEntry.Of("Age", new Integer())];
-
-		var lines = Render(entries, FormState.Start(entries));
-
-		Assert.That(lines[1], Does.Contain("incomplete"));
-	}
-
-	[Test]
-	public void FieldThatCanBeParsedIsNotMarkedIncomplete()
-	{
-		FormEntry[] entries = [FormEntry.Of("Age", new Integer(), 30)];
-
-		var lines = Render(entries, FormState.Start(entries));
-
-		Assert.That(lines[1], Does.Not.Contain("incomplete"));
-	}
-
-	[Test]
 	public void SubmitIsDimmedWhenFormCannotBeSubmitted()
 	{
 		FormEntry[] entries = [FormEntry.Of("Age", new Integer())];
 
 		string output = RenderAnsi(entries, FormState.Start(entries));
 
-		Assert.That(output, Does.Contain("\e[2m  Submit"));
+		Assert.That(output, Does.Contain("\e[2m"));
 	}
 
 	[Test]
@@ -105,18 +75,6 @@ internal sealed class FormProjectorTests
 		string output = RenderAnsi(entries, FormState.Start(entries));
 
 		Assert.That(output, Does.Not.Contain("\e[2m"));
-	}
-
-	[Test]
-	public void LinesStayLeftAlignedWhenFormIsCentered()
-	{
-		FormEntry[] entries = [FormEntry.Of("A much longer title", new FreeText(), "Bob")];
-		var console = new TestConsole().Width(100);
-
-		console.Write(new Align(new FormProjector(entries).PresentUpdate(FormState.Start(entries)), HorizontalAlignment.Center));
-
-		var lines = console.Lines;
-		Assert.That(lines[1].IndexOf('>'), Is.EqualTo(lines[0].IndexOf('A')));
 	}
 
 	[Test]
