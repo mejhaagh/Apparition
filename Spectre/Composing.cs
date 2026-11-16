@@ -33,6 +33,14 @@ public static class Composing
 		public Panel InStretchPanel(string markupTitle) => new Panel(renderable) { Expand = true }.Header(markupTitle);
 
 		public IRenderable Dim() => new Decorated(renderable, Decoration.Dim);
+
+		/// <summary>
+		/// Pads every line to the width of the widest, so aligning the result moves the lines together
+		/// instead of aligning each line on its own.
+		/// </summary>
+		public Grid AsBlock() => new Grid()
+			.AddColumn(new GridColumn { Padding = new Padding(0) })
+			.AddRow(renderable);
 	}
 
 	extension(IEnumerable<IRenderable> renderables)

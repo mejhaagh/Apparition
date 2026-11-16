@@ -1,4 +1,5 @@
-using Apparition.Mediation.Forms;
+﻿using Apparition.Mediation.Forms;
+using Apparition.Spectre;
 using JetBrains.Annotations;
 using Spectre.Console;
 using Spectre.Console.Rendering;
@@ -28,29 +29,42 @@ public sealed class FormProjector(IReadOnlyList<FormEntry> entries) : IProjector
             return this;
         }
 
-        protected override IRenderable Build() => new Rows(entries
-            .SelectMany((entry, index) => RenderEntry(entry.Title, index))
-            .Append(RenderSubmit()));
+        protected override IRenderable Build()
+            => new Rows(entries
+                    .Select((entry, index) => RenderEntry(entry.Title, index))
+                    .Append(RenderSubmit()))
+                .AsBlock();
 
-        private IEnumerable<Markup> RenderEntry(string title, int index)
+        private Padder RenderEntry(string title, int index)
         {
             bool selected = _form.Selected == index;
+            bool canParse = _form.Fields[index].CanParse(_form.Texts[index]);
+            Style headerStyle = (selected, canParse) switch
+                                {
+                                    (true, true) => new Style(decoration: Decoration.Bold),
+                                    (true, false) => new Style(foreground: Color.Red, decoration: Decoration.Bold),
+                                    (false, true) => new Style(),
+                                    (false, false) => new Style(foreground: Color.Red)
+                                };
             string text = Markup.Escape(_form.Texts[index]);
-            string marker = _form.Fields[index].CanParse(_form.Texts[index])
-                ? string.Empty
-                : " [red](incomplete)[/]";
-            yield return new Markup(selected 
-                ? $"[bold]{Markup.Escape(title)}[/]" 
-                : Markup.Escape(title));
-            yield return new Markup(selected 
-                ? $"> {text}_{marker}" 
-                : $"  {text}{marker}");
+            var rows = new Rows(
+                new Markup($"──{Markup.Escape(title)}──", headerStyle),
+                new Markup(selected
+                    ? $"> {text}"
+                    : $"  {text}"));
+            return new Padder(rows, new Padding(0, 0, 0, 1));
         }
 
-        private Markup RenderSubmit()
+        private IRenderable RenderSubmit()
         {
-            string label = _form.IsSubmitSelected ? "[bold]> Submit[/]" : "  Submit";
-            return new Markup(_form.CanSubmit() ? label : $"[dim]{label}[/]");
+            Style style = (_form.IsSubmitSelected, _form.CanSubmit()) switch
+                                {
+                                    (true, true) => new Style(decoration: Decoration.Bold),
+                                    (true, false) => new Style(decoration: Decoration.Bold | Decoration.Dim),
+                                    (false, true) => new Style(),
+                                    (false, false) => new Style(decoration: Decoration.Dim)
+                                };
+            return new Markup("Submit", style);
         }
     }
 }

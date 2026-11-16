@@ -2,6 +2,7 @@ using Apparition.Mediation.Forms;
 using Apparition.Mediation.Forms.Fields;
 using Apparition.Mediation.Projection.Projectors;
 using NUnit.Framework;
+using Spectre.Console;
 using Spectre.Console.Testing;
 
 namespace Apparition.Mediation.Tests.Projection;
@@ -20,8 +21,9 @@ internal sealed class FormProjectorTests
 		{
 			Assert.That(lines[0], Does.Contain("Name"));
 			Assert.That(lines[1], Does.Contain("Bob"));
-			Assert.That(lines[2], Does.Contain("Age"));
-			Assert.That(lines[3], Does.Contain("30"));
+			Assert.That(lines[2], Is.Empty.Or.Matches(@"^\s*$"));
+			Assert.That(lines[3], Does.Contain("Age"));
+			Assert.That(lines[4], Does.Contain("30"));
 		}
 	}
 
@@ -103,6 +105,18 @@ internal sealed class FormProjectorTests
 		string output = RenderAnsi(entries, FormState.Start(entries));
 
 		Assert.That(output, Does.Not.Contain("\e[2m"));
+	}
+
+	[Test]
+	public void LinesStayLeftAlignedWhenFormIsCentered()
+	{
+		FormEntry[] entries = [FormEntry.Of("A much longer title", new FreeText(), "Bob")];
+		var console = new TestConsole().Width(100);
+
+		console.Write(new Align(new FormProjector(entries).PresentUpdate(FormState.Start(entries)), HorizontalAlignment.Center));
+
+		var lines = console.Lines;
+		Assert.That(lines[1].IndexOf('>'), Is.EqualTo(lines[0].IndexOf('A')));
 	}
 
 	[Test]
