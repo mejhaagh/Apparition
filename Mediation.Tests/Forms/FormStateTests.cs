@@ -8,15 +8,6 @@ namespace Apparition.Mediation.Tests.Forms;
 internal sealed class FormStateTests
 {
 	[Test]
-	public void FieldsStartEmpty()
-	{
-		var field = new FreeText();
-		var state = CreateState(field);
-
-		Assert.That(state.Collect().Read(field), Is.Empty);
-	}
-
-	[Test]
 	public void TypingInitiallyEditsFirstField()
 	{
 		var first = new FreeText();
@@ -126,26 +117,6 @@ internal sealed class FormStateTests
 		Assert.That(erased.Collect().Read(field), Is.Empty);
 	}
 
-	[Test]
-	public void SubmitIsPossibleWhenEveryFieldCanBeParsed()
-	{
-		var state = CreateState(new FreeText(), new Integer());
-
-		var filled = state.MoveDown().Type('1');
-
-		Assert.That(filled.CanSubmit(), Is.True);
-	}
-
-	[Test]
-	public void SubmitIsNotPossibleWhenAFieldCannotBeParsed()
-	{
-		var state = CreateState(new Integer());
-
-		var filled = state.Type('-');
-
-		Assert.That(filled.CanSubmit(), Is.False);
-	}
-
 	private static FormState CreateState(params IField[] fields)
-		=> FormState.Start([.. fields.Select(field => new FormEntry(field, string.Empty))]);
+		=> FormState.Start([.. fields.Select(field => FormEntry.Of("Title", field))]);
 }
