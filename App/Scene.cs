@@ -1,6 +1,7 @@
 using Apparition.Types;
 using JetBrains.Annotations;
 using Apparition.Mediation.Actuation.Actuators;
+using Apparition.Mediation.Forms;
 using Apparition.Mediation.Projection.Projectors;
 using Apparition.Presentation;
 using Apparition.Presentation.LayoutElements;
@@ -28,6 +29,14 @@ public static class Scene
 		=> new Interactive<Unit>(new UnitStep<T>(layout, input, widgets));
 
 	/// <summary>
+	/// A scene that lets the user fill in <paramref name="entries"/> and completes with the result of
+	/// <paramref name="combine"/> once the user submits.
+	/// </summary>
+	public static IScene<TResult> Form<TResult>(string title, IReadOnlyList<FormEntry> entries, Func<FormFields, TResult> combine)
+		where TResult : notnull
+		=> new Interactive<TResult>(FormPlan(title, entries).Select(form => combine(form.Collect())));
+
+	/// <summary>
 	/// A scene that shows <paramref name="message"/> and completes once the user presses Enter.
 	/// </summary>
 	public static IScene<Unit> Message(string title, string message)
@@ -41,6 +50,14 @@ public static class Scene
 		var widget = new Widget<TKey>(new MenuProjector<TKey>(keys, key => options[key]));
 		var layout = widget.ToCenteredLayout().WithHeader(title);
 		return new SingleStep<TKey>(layout, input, [widget]);
+	}
+
+	private static SingleStep<FormState> FormPlan(string title, IReadOnlyList<FormEntry> entries)
+	{
+		var input = new Input<FormState>(new FormEditor(FormState.Start(entries)));
+		var widget = new Widget<FormState>(new FormProjector(entries));
+		var layout = widget.ToCenteredLayout().WithHeader(title);
+		return new SingleStep<FormState>(layout, input, [widget]);
 	}
 
 	private static ILayoutElement MessageLayout(string title, string message)
