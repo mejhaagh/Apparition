@@ -1,6 +1,7 @@
 using Apparition.Flows;
 using Apparition.Mediation.Forms;
 using Apparition.Presentation;
+using Apparition.Types;
 using System.Reactive;
 
 namespace Apparition.Sample.Demos;
@@ -14,7 +15,7 @@ internal static class FormDemo
 	private static IScene<ChartData> CreateForm()
 	{
 		var bars = DefaultCategories
-			.Select(category => (Category: Field.Text(), Value: Field.Number(), Default: category))
+			.Select(category => (Category: Field.Text(), Value: Field.Natural(), Default: category))
 			.ToList();
 		var entries = bars
 			.SelectMany((bar, index) => new[]
@@ -26,14 +27,10 @@ internal static class FormDemo
 		return Scene.Form(
 			"Form — enter the bars of a chart",
 			entries,
-			fields => new ChartData([.. bars.Select(bar => new Bar(fields.Read(bar.Category), fields.Read(bar.Value)))]));
+			fields => new ChartData([.. bars.Select(bar => Bar.Of(fields.Read(bar.Category), fields.Read(bar.Value)))]));
 	}
 
-	private static Terminus<ChartData> Result() => new(chart => Scene.Message(
-		"Form — your chart data",
-		string.Join(Environment.NewLine, chart.Bars.Select(bar => $"{bar.Category}: {bar.Value}"))));
+	private static Terminus<ChartData> Result() => new(chart => Scene.BarGraph("Form — your chart", chart.Bars));
 
 	private sealed record ChartData(IReadOnlyList<Bar> Bars);
-
-	private sealed record Bar(string Category, int Value);
 }
