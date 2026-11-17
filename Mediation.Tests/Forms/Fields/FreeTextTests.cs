@@ -74,5 +74,13 @@ internal sealed class FreeTextTests
 		Assert.That(field.Erase("abc", 3), Is.EqualTo(new FieldText("abc", 3)));
 	}
 
+	[Test]
+	public void PlacingTheCaretBeyondTheEndPutsItAtTheEnd()
+	{
+		var field = CreateField();
+
+		Assert.That(field.PlaceCaret(new FieldText("abc", 5)), Is.EqualTo(new FieldText("abc", 3)));
+	}
+
 	private static IField<string> CreateField() => new FreeText();
 }

@@ -118,6 +118,99 @@ internal sealed class FormStateTests
 		Assert.That(erased.Collect().Read(field), Is.Empty);
 	}
 
+	[Test]
+	public void BackspaceErasesTheCharacterBeforeTheCaret()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var erased = state.Type('a').Type('b').Type('c').MoveLeft().Backspace();
+
+		Assert.That(erased.Collect().Read(field), Is.EqualTo("ac"));
+	}
+
+	[Test]
+	public void BackspaceAtTheStartKeepsText()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var erased = state.Type('a').MoveHome().Backspace();
+
+		Assert.That(erased.Collect().Read(field), Is.EqualTo("a"));
+	}
+
+	[Test]
+	public void MovingLeftTypesBeforeTheLastCharacter()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var typed = state.Type('a').Type('b').MoveLeft().Type('x');
+
+		Assert.That(typed.Collect().Read(field), Is.EqualTo("axb"));
+	}
+
+	[Test]
+	public void MovingLeftAtTheStartReturnsSameState()
+	{
+		var state = CreateState(new FreeText()).Type('a').MoveHome();
+
+		Assert.That(state.MoveLeft(), Is.SameAs(state));
+	}
+
+	[Test]
+	public void MovingRightTypesAfterTheNextCharacter()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var typed = state.Type('a').Type('b').MoveHome().MoveRight().Type('x');
+
+		Assert.That(typed.Collect().Read(field), Is.EqualTo("axb"));
+	}
+
+	[Test]
+	public void MovingRightAtTheEndReturnsSameState()
+	{
+		var state = CreateState(new FreeText()).Type('a');
+
+		Assert.That(state.MoveRight(), Is.SameAs(state));
+	}
+
+	[Test]
+	public void MovingHomeTypesAtTheStart()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var typed = state.Type('a').Type('b').MoveHome().Type('x');
+
+		Assert.That(typed.Collect().Read(field), Is.EqualTo("xab"));
+	}
+
+	[Test]
+	public void MovingEndTypesAtTheEnd()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var typed = state.Type('a').Type('b').MoveHome().MoveEnd().Type('x');
+
+		Assert.That(typed.Collect().Read(field), Is.EqualTo("abx"));
+	}
+
+	[Test]
+	public void SelectingFieldPutsTheCaretAtTheEndOfItsText()
+	{
+		var first = new FreeText();
+		var state = CreateState(first, new FreeText());
+
+		var typed = state.Type('a').Type('b').MoveHome().MoveDown().MoveUp().Type('x');
+
+		Assert.That(typed.Collect().Read(first), Is.EqualTo("abx"));
+	}
+
 	private static FormState CreateState(params IField[] fields)
 		=> FormState.Start([.. fields.Select(field => FormEntry.Of("Title", field))]);
 }

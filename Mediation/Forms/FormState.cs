@@ -3,19 +3,22 @@ using System.Collections.Immutable;
 namespace Apparition.Mediation.Forms;
 
 /// <summary>
-/// A form being filled in: the text of each field and the selected entry. The entry after the last field is Submit.
+/// A form being filled in: the text and caret of each field, and the selected entry.
+/// The entry after the last field is Submit.
 /// </summary>
-public sealed record FormState(ImmutableList<IField> Fields, ImmutableList<string> Texts, int Selected)
+public sealed record FormState(ImmutableList<IField> Fields, ImmutableList<FieldText> Texts, int Selected)
 {
     internal int SubmitIndex => Fields.Count;
     internal bool IsSubmitSelected => Selected == SubmitIndex;
     internal IField SelectedField => Fields[Selected];
-    internal string SelectedText => Texts[Selected];
+    internal FieldText SelectedText => Texts[Selected];
 
-    public static FormState Start(IReadOnlyList<FormEntry> entries) => new(
-        [.. entries.Select(entry => entry.Field)],
-        [.. entries.Select(entry => entry.InitialText)],
-        0);
+    public static FormState Start(IReadOnlyList<FormEntry> entries) => entries.Count == 0
+        ? throw new ArgumentException("A form needs at least one entry.", nameof(entries))
+        : new FormState(
+            [.. entries.Select(entry => entry.Field)],
+            [.. entries.Select(entry => entry.InitialText)],
+            Selected: 0);
 }
 
 public static class FormSubmission
@@ -24,11 +27,11 @@ public static class FormSubmission
     {
         public FormFields Collect() => new(state.Fields
             .Zip(state.Texts)
-            .ToDictionary(pair => pair.First, pair => pair.Second));
+            .ToDictionary(pair => pair.First, pair => pair.Second.Value));
 
         internal bool CanSubmit() => state.Fields
             .Zip(state.Texts)
-            .All(pair => pair.First.CanParse(pair.Second));
+            .All(pair => pair.First.CanParse(pair.Second.Value));
     }
 }
 
@@ -37,47 +40,82 @@ internal static class FormEditing
     extension(FormState state)
     {
         /// <summary>
-        /// Selects the previous entry. Returns the same state when the first field is selected.
+        /// Selects the previous entry, with the caret at the end of its text. Returns the same state when the first
+        /// field is selected.
         /// </summary>
         public FormState MoveUp() => state.Select(state.Selected - 1);
 
         /// <summary>
-        /// Selects the next entry. Returns the same state when Submit is selected.
+        /// Selects the next entry, with the caret at the end of its text. Returns the same state when Submit is
+        /// selected.
         /// </summary>
         public FormState MoveDown() => state.Select(state.Selected + 1);
 
         /// <summary>
-        /// Types <paramref name="character"/> into the selected field. Returns the same state when Submit is selected
-        /// or the field does not accept the resulting text.
+        /// Moves the caret one position back. Returns the same state when it is at the start.
+        /// </summary>
+        public FormState MoveLeft() => state.PlaceCaret(state.SelectedText.Caret - 1);
+
+        /// <summary>
+        /// Moves the caret one position forward. Returns the same state when it is at the end.
+        /// </summary>
+        public FormState MoveRight() => state.PlaceCaret(state.SelectedText.Caret + 1);
+
+        /// <summary>
+        /// Moves the caret to the start. Returns the same state when it is already there.
+        /// </summary>
+        public FormState MoveHome() => state.PlaceCaret(0);
+
+        /// <summary>
+        /// Moves the caret to the end. Returns the same state when it is already there.
+        /// </summary>
+        public FormState MoveEnd() => state.PlaceCaret(int.MaxValue);
+
+        /// <summary>
+        /// Types <paramref name="character"/> at the caret of the selected field. Returns the same state when Submit
+        /// is selected or the field does not accept the resulting text.
         /// </summary>
         public FormState Type(char character) => state.IsSubmitSelected
             ? state
-            : state.SetSelectedText(state.EditSelected(character).Text);
+            : state.Write(state.EditSelected(character));
 
         /// <summary>
-        /// Erases backward in the selected field. Returns the same state when Submit is selected
-        /// or the text does not change.
+        /// Erases the character before the caret in the selected field. Returns the same state when Submit is
+        /// selected or the text does not change.
         /// </summary>
         public FormState Backspace() => state.IsSubmitSelected
             ? state
-            : state.SetSelectedText(state.EraseInSelected(state.SelectedText.Length - 1).Text);
+            : state.Write(state.EraseInSelected(state.SelectedText.Caret - 1));
 
         private FormState Select(int index)
         {
             int selected = Math.Clamp(index, 0, state.SubmitIndex);
-            return selected == state.Selected
-                ? state
-                : state with { Selected = selected };
+            return selected == state.Selected 
+                ? state 
+                : (state with { Selected = selected }).MoveEnd();
         }
 
-        private FormState SetSelectedText(string text) => text != state.SelectedText && state.SelectedField.Accepts(text)
-            ? state with { Texts = state.Texts.SetItem(state.Selected, text) }
-            : state;
+        private FormState PlaceCaret(int caret) => state.IsSubmitSelected
+            ? state
+            : state.Write(state.PlaceCaretInSelected(caret));
+
+        private FormState Write(FieldText edited)
+            => edited != state.SelectedText &&
+               state.SelectedField.Accepts(edited.Value)
+                ? state with { Texts = state.Texts.SetItem(state.Selected, edited) }
+                : state;
 
         private FieldText EditSelected(char character)
-            => state.SelectedField.Edit(FieldText.Of(state.SelectedText), character);
+            => state.SelectedField.Edit(state.SelectedText, character);
 
         private FieldText EraseInSelected(int index)
-            => state.SelectedField.Erase(state.SelectedText, index);
+            => state.SelectedField.Erase(state.SelectedText.Value, index);
+
+        private FieldText PlaceCaretInSelected(int caret)
+            => state.SelectedField.PlaceCaret(
+                state.SelectedText with
+                {
+                    Caret = caret
+                });
     }
 }

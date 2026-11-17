@@ -38,7 +38,7 @@ public sealed class FormProjector(IReadOnlyList<FormEntry> entries) : IProjector
         private Padder RenderEntry(string title, int index)
         {
             bool selected = _form.Selected == index;
-            bool canParse = _form.Fields[index].CanParse(_form.Texts[index]);
+            bool canParse = _form.Fields[index].CanParse(_form.Texts[index].Value);
             Style headerStyle = (selected, canParse) switch
                                 {
                                     (true, true) => new Style(decoration: Decoration.Bold),
@@ -46,7 +46,7 @@ public sealed class FormProjector(IReadOnlyList<FormEntry> entries) : IProjector
                                     (false, true) => new Style(),
                                     (false, false) => new Style(foreground: Color.Red)
                                 };
-            string text = Markup.Escape(_form.Fields[index].Display(_form.Texts[index]));
+            string text = Markup.Escape(_form.Fields[index].Display(_form.Texts[index].Value));
             var rows = new Rows(
                 new Markup($"──{Markup.Escape(title)}──", headerStyle),
                 new Markup(selected

@@ -24,6 +24,11 @@ public interface IField
 	internal FieldText Erase(string text, int index);
 
 	/// <summary>
+	/// <paramref name="text"/> with its caret moved to the nearest position the caret can take.
+	/// </summary>
+	internal FieldText PlaceCaret(FieldText text);
+
+	/// <summary>
 	/// How <paramref name="text"/> is shown to the user.
 	/// </summary>
 	internal string Display(string text);

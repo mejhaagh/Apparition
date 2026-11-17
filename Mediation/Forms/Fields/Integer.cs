@@ -7,6 +7,7 @@ internal sealed class Integer(CultureInfo culture) : IField<int>
 	bool IField.Accepts(string text) => text is "" or "-" || IsCanonical(text);
 	FieldText IField.Edit(FieldText text, char character) => WithoutLeadingZeros(text.Insert(character));
 	FieldText IField.Erase(string text, int index) => WithoutLeadingZeros(FieldText.EraseAt(text, index));
+	FieldText IField.PlaceCaret(FieldText text) => text.ClampCaret(0, text.Value.Length);
 
 	string IField.Display(string text) => TryParse(text, out int value)
 		? value.ToString("N0", culture)
@@ -23,7 +24,7 @@ internal sealed class Integer(CultureInfo culture) : IField<int>
 	/// </summary>
 	private static FieldText WithoutLeadingZeros(FieldText edited)
 	{
-		string text = edited.Text;
+		string text = edited.Value;
 		int signLength = text.StartsWith('-') ? 1 : 0;
 		string digits = text[signLength..];
 		if (!digits.All(char.IsAsciiDigit))

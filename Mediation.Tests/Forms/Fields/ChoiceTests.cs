@@ -31,6 +31,14 @@ internal sealed class ChoiceTests
 		Assert.That(field.Erase("A", -1), Is.EqualTo(new FieldText("", 0)));
 	}
 
+	[Test]
+	public void PlacingTheCaretAfterTheKeyPutsItOnTheKey()
+	{
+		var field = CreateField();
+
+		Assert.That(field.PlaceCaret(new FieldText("A", 1)), Is.EqualTo(new FieldText("A", 0)));
+	}
+
 	[TestCase("")]
 	[TestCase("A")]
 	public void EmptyTextOrKeyIsAccepted(string text)

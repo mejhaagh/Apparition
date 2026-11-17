@@ -6,8 +6,13 @@ internal static class Typing
     {
         public FieldText Insert(char character)
             => new(
-                text.Text.Insert(text.Caret, character.ToString()), 
+                text.Value.Insert(text.Caret, character.ToString()),
                 text.Caret + 1);
+
+        public FieldText ClampCaret(int first, int last) => text with
+        {
+            Caret = Math.Clamp(text.Caret, first, last)
+        };
     }
 
     extension(FieldText)

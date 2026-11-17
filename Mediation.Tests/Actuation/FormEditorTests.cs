@@ -148,7 +148,8 @@ internal sealed class FormEditorTests
 
 	private static FormEditor CreateEditor(FormState start) => new(start);
 
-	private static FormState CreateState(IField[] fields, string[] texts, int selected) => new([.. fields], [.. texts], selected);
+	private static FormState CreateState(IField[] fields, string[] texts, int selected)
+		=> new([.. fields], [.. texts.Select(text => new FieldText(text, text.Length))], selected);
 
 	private static InputEvent[] Emitted(FormState state) => [new InputEvent.Emit<FormState>(state)];
 
