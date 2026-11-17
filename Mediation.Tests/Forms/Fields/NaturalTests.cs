@@ -54,6 +54,14 @@ internal sealed class NaturalTests
 	}
 
 	[Test]
+	public void ErasingTheFirstDigitRemovesTheZerosBehindIt()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("105", 0), Is.EqualTo(new FieldText("5", 0)));
+	}
+
+	[Test]
 	public void NumberAboveIntRangeIsRejected()
 	{
 		var field = CreateField();

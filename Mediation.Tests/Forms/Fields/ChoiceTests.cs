@@ -23,6 +23,14 @@ internal sealed class ChoiceTests
 		Assert.That(field.Edit(new FieldText("A", 0), 'B'), Is.EqualTo(new FieldText("B", 0)));
 	}
 
+	[Test]
+	public void ErasingBeforeTheKeyClearsIt()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("A", -1), Is.EqualTo(new FieldText("", 0)));
+	}
+
 	[TestCase("")]
 	[TestCase("A")]
 	public void EmptyTextOrKeyIsAccepted(string text)

@@ -18,6 +18,12 @@ public interface IField
 	internal FieldText Edit(FieldText text, char character);
 
 	/// <summary>
+	/// The text and caret that result from erasing the character at <paramref name="index"/> of <paramref name="text"/>.
+	/// The index may lie outside the text.
+	/// </summary>
+	internal FieldText Erase(string text, int index);
+
+	/// <summary>
 	/// How <paramref name="text"/> is shown to the user.
 	/// </summary>
 	internal string Display(string text);

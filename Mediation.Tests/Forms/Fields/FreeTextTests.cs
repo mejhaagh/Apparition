@@ -50,5 +50,29 @@ internal sealed class FreeTextTests
 		Assert.That(field.Edit(new FieldText("ac", 1), 'b'), Is.EqualTo(new FieldText("abc", 2)));
 	}
 
+	[Test]
+	public void ErasingRemovesTheCharacterAtTheIndexAndPutsTheCaretThere()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("abc", 1), Is.EqualTo(new FieldText("ac", 1)));
+	}
+
+	[Test]
+	public void ErasingBeforeTheStartKeepsTheTextWithTheCaretAtTheStart()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("abc", -1), Is.EqualTo(new FieldText("abc", 0)));
+	}
+
+	[Test]
+	public void ErasingAtTheEndKeepsTheTextWithTheCaretAtTheEnd()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("abc", 3), Is.EqualTo(new FieldText("abc", 3)));
+	}
+
 	private static IField<string> CreateField() => new FreeText();
 }

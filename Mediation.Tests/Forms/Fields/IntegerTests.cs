@@ -98,6 +98,30 @@ internal sealed class IntegerTests
 		Assert.That(field.Edit(new FieldText("-", 1), '0'), Is.EqualTo(new FieldText("0", 1)));
 	}
 
+	[Test]
+	public void ErasingRemovesTheDigitAtTheIndex()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("123", 1), Is.EqualTo(new FieldText("13", 1)));
+	}
+
+	[Test]
+	public void ErasingTheFirstDigitRemovesTheZerosBehindIt()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("1005", 0), Is.EqualTo(new FieldText("5", 0)));
+	}
+
+	[Test]
+	public void ErasingTheFirstDigitOfZerosLeavesOneZero()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Erase("-100", 1), Is.EqualTo(new FieldText("0", 0)));
+	}
+
 	[TestCase("2147483648")]
 	[TestCase("-2147483649")]
 	public void NumberOutsideIntRangeIsRejected(string text)

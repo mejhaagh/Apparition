@@ -55,12 +55,12 @@ internal static class FormEditing
             : state.SetSelectedText(state.EditSelected(character).Text);
 
         /// <summary>
-        /// Removes the last character of the selected field. Returns the same state when Submit is selected
-        /// or the field is empty.
+        /// Erases backward in the selected field. Returns the same state when Submit is selected
+        /// or the text does not change.
         /// </summary>
-        public FormState Backspace() => state.IsSubmitSelected || state.SelectedText is ""
+        public FormState Backspace() => state.IsSubmitSelected
             ? state
-            : state.SetSelectedText(state.SelectedText[..^1]);
+            : state.SetSelectedText(state.EraseInSelected(state.SelectedText.Length - 1).Text);
 
         private FormState Select(int index)
         {
@@ -70,11 +70,14 @@ internal static class FormEditing
                 : state with { Selected = selected };
         }
 
-        private FormState SetSelectedText(string text) => state.SelectedField.Accepts(text)
+        private FormState SetSelectedText(string text) => text != state.SelectedText && state.SelectedField.Accepts(text)
             ? state with { Texts = state.Texts.SetItem(state.Selected, text) }
             : state;
 
         private FieldText EditSelected(char character)
             => state.SelectedField.Edit(FieldText.Of(state.SelectedText), character);
+
+        private FieldText EraseInSelected(int index)
+            => state.SelectedField.Erase(state.SelectedText, index);
     }
 }
