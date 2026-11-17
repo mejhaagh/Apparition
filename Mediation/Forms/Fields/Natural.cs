@@ -5,6 +5,7 @@ internal sealed class Natural : IField<int>
 	private readonly IField<int> _integer = new Integer();
 
 	bool IField.Accepts(string text) => IsDigits(text) && _integer.Accepts(text);
+	string IField.Edit(string text, char character) => Typing.Append(text, character);
 
 	bool IField<int>.TryParse(string text, out int value)
 	{

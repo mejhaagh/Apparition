@@ -11,6 +11,11 @@ public interface IField
 	internal bool Accepts(string text);
 
 	internal bool CanParse(string text);
+
+	/// <summary>
+	/// The text that results from typing <paramref name="character"/> into <paramref name="text"/>.
+	/// </summary>
+	internal string Edit(string text, char character);
 }
 
 public interface IField<T> : IField

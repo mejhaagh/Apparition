@@ -5,6 +5,7 @@ namespace Apparition.Mediation.Forms.Fields;
 internal sealed class Integer : IField<int>
 {
 	bool IField.Accepts(string text) => text is "" or "-" || TryParse(text, out _);
+	string IField.Edit(string text, char character) => Typing.Append(text, character);
 
 	bool IField<int>.TryParse(string text, out int value) => TryParse(text, out value);
 	string IField<int>.Format(int value) => value.ToString(CultureInfo.InvariantCulture);

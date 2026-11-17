@@ -9,6 +9,7 @@ public sealed record FormState(ImmutableList<IField> Fields, ImmutableList<strin
 {
     internal int SubmitIndex => Fields.Count;
     internal bool IsSubmitSelected => Selected == SubmitIndex;
+    internal IField SelectedField => Fields[Selected];
     internal string SelectedText => Texts[Selected];
 
     public static FormState Start(IReadOnlyList<FormEntry> entries) => new(
@@ -46,12 +47,12 @@ internal static class FormEditing
         public FormState MoveDown() => state.Select(state.Selected + 1);
 
         /// <summary>
-        /// Appends <paramref name="character"/> to the selected field. Returns the same state when Submit is selected
+        /// Types <paramref name="character"/> into the selected field. Returns the same state when Submit is selected
         /// or the field does not accept the resulting text.
         /// </summary>
         public FormState Type(char character) => state.IsSubmitSelected
             ? state
-            : state.Edit(state.SelectedText + character);
+            : state.SetSelectedText(state.SelectedField.Edit(state.SelectedText, character));
 
         /// <summary>
         /// Removes the last character of the selected field. Returns the same state when Submit is selected
@@ -59,7 +60,7 @@ internal static class FormEditing
         /// </summary>
         public FormState Backspace() => state.IsSubmitSelected || state.SelectedText is ""
             ? state
-            : state.Edit(state.SelectedText[..^1]);
+            : state.SetSelectedText(state.SelectedText[..^1]);
 
         private FormState Select(int index)
         {
@@ -69,7 +70,7 @@ internal static class FormEditing
                 : state with { Selected = selected };
         }
 
-        private FormState Edit(string text) => state.Fields[state.Selected].Accepts(text)
+        private FormState SetSelectedText(string text) => state.SelectedField.Accepts(text)
             ? state with { Texts = state.Texts.SetItem(state.Selected, text) }
             : state;
     }

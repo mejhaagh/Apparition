@@ -3,6 +3,7 @@ namespace Apparition.Mediation.Forms.Fields;
 internal sealed class FreeText : IField<string>
 {
 	bool IField.Accepts(string text) => true;
+	string IField.Edit(string text, char character) => Typing.Append(text, character);
 
 	string IField<string>.Format(string value) => value;
 
