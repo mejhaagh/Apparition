@@ -56,12 +56,18 @@ public sealed class FormProjector(IReadOnlyList<FormEntry> entries) : IProjector
         }
 
         /// <summary>
-        /// Markup of the text with the character at the caret inverted, or an inverted space when the caret is at the end.
+        /// Markup of the text with the character at the caret, or a space when the caret is at the end, underlined
+        /// while inserting and inverted while overwriting.
         /// </summary>
-        private static string WithCaret(FieldText shown)
-            => $"{Markup.Escape(shown.BeforeCaret)}" +
-               $"[invert]{Markup.Escape(shown.AtCaretOrDefault(" "))}[/]" +
-               $"{Markup.Escape(shown.AfterCaret)}";
+        private string WithCaret(FieldText shown)
+        {
+            string caretStyle = _form.IsOverwriting 
+                ? "invert" 
+                : "underline";
+            return $"{Markup.Escape(shown.BeforeCaret)}" +
+                   $"[{caretStyle}]{Markup.Escape(shown.AtCaretOrDefault(" "))}[/]" +
+                   $"{Markup.Escape(shown.AfterCaret)}";
+        }
 
         private IRenderable RenderSubmit()
         {
