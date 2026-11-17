@@ -31,6 +31,49 @@ internal sealed class IntegerTests
 		Assert.That(field.Accepts(text), Is.False);
 	}
 
+	[TestCase("00")]
+	[TestCase("07")]
+	[TestCase("-0")]
+	[TestCase("-07")]
+	public void NumberWithLeadingZeroIsRejected(string text)
+	{
+		var field = CreateField();
+
+		Assert.That(field.Accepts(text), Is.False);
+	}
+
+	[Test]
+	public void TypingDigitAppendsIt()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit("-1", '0'), Is.EqualTo("-10"));
+	}
+
+	[Test]
+	public void TypingZeroAfterZeroKeepsSingleZero()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit("0", '0'), Is.EqualTo("0"));
+	}
+
+	[Test]
+	public void TypingDigitAfterZeroReplacesTheZero()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit("0", '7'), Is.EqualTo("7"));
+	}
+
+	[Test]
+	public void TypingZeroAfterMinusGivesZero()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit("-", '0'), Is.EqualTo("0"));
+	}
+
 	[TestCase("2147483648")]
 	[TestCase("-2147483649")]
 	public void NumberOutsideIntRangeIsRejected(string text)

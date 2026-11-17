@@ -38,6 +38,22 @@ internal sealed class NaturalTests
 	}
 
 	[Test]
+	public void NumberWithLeadingZeroIsRejected()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Accepts("07"), Is.False);
+	}
+
+	[Test]
+	public void TypingDigitAfterZeroReplacesTheZero()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit("0", '7'), Is.EqualTo("7"));
+	}
+
+	[Test]
 	public void NumberAboveIntRangeIsRejected()
 	{
 		var field = CreateField();
