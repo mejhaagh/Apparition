@@ -6,7 +6,8 @@ namespace Apparition.Mediation.Forms.Fields;
 internal sealed class Choice<TOption>(IReadOnlyDictionary<char, TOption> options) : IField<TOption>
 {
 	bool IField.Accepts(string text) => text is "" || TryParse(text, out _);
-	FieldText IField.Edit(FieldText text, char character) => new(char.ToUpperInvariant(character).ToString(), 0);
+	FieldText IField.InsertBefore(FieldText text, char character) => KeyOf(character);
+	FieldText IField.InsertAt(FieldText text, char character) => KeyOf(character);
 	FieldText IField.Erase(string text, int index) => new(string.Empty, 0);
 	FieldText IField.PlaceCaret(FieldText text) => text.ClampCaret(0, 0);
 	FieldText IField.Display(FieldText text) => text;
@@ -19,6 +20,8 @@ internal sealed class Choice<TOption>(IReadOnlyDictionary<char, TOption> options
 			.Select(option => option.Key.ToString())
 			.FirstOrDefault()
 		?? throw new ArgumentException("The value is not one of the options of this field.", nameof(value));
+
+	private static FieldText KeyOf(char character) => new(char.ToUpperInvariant(character).ToString(), 0);
 
 	private bool TryParse(string text, out TOption value)
 	{

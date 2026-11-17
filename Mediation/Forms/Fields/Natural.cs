@@ -7,7 +7,8 @@ internal sealed class Natural(CultureInfo culture) : IField<int>
 	private readonly IField<int> _integer = new Integer(culture);
 
 	bool IField.Accepts(string text) => IsDigits(text) && _integer.Accepts(text);
-	FieldText IField.Edit(FieldText text, char character) => _integer.Edit(text, character);
+	FieldText IField.InsertBefore(FieldText text, char character) => _integer.InsertBefore(text, character);
+	FieldText IField.InsertAt(FieldText text, char character) => _integer.InsertAt(text, character);
 	FieldText IField.Erase(string text, int index) => _integer.Erase(text, index);
 	FieldText IField.PlaceCaret(FieldText text) => _integer.PlaceCaret(text);
 	FieldText IField.Display(FieldText text) => _integer.Display(text);

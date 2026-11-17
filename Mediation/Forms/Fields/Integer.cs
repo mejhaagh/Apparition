@@ -5,7 +5,8 @@ namespace Apparition.Mediation.Forms.Fields;
 internal sealed class Integer(CultureInfo culture) : IField<int>
 {
     bool IField.Accepts(string text) => text is "" or "-" || IsCanonical(text);
-    FieldText IField.Edit(FieldText text, char character) => WithoutLeadingZeros(text.Insert(character));
+    FieldText IField.InsertBefore(FieldText text, char character) => WithoutLeadingZeros(text.InsertBefore(character));
+    FieldText IField.InsertAt(FieldText text, char character) => WithoutLeadingZeros(text.InsertAt(character));
     FieldText IField.Erase(string text, int index) => WithoutLeadingZeros(FieldText.EraseAt(text, index));
     FieldText IField.PlaceCaret(FieldText text) => text.ClampCaret(0, text.Value.Length);
 

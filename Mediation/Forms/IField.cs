@@ -15,7 +15,13 @@ public interface IField
 	/// <summary>
 	/// The text and caret that result from typing <paramref name="character"/> at the caret of <paramref name="text"/>.
 	/// </summary>
-	internal FieldText Edit(FieldText text, char character);
+	internal FieldText InsertBefore(FieldText text, char character);
+
+	/// <summary>
+	/// The text and caret that result from typing <paramref name="character"/> over the character at the caret of
+	/// <paramref name="text"/>.
+	/// </summary>
+	internal FieldText InsertAt(FieldText text, char character);
 
 	/// <summary>
 	/// The text and caret that result from erasing the character at <paramref name="index"/> of <paramref name="text"/>.

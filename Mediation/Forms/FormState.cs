@@ -114,7 +114,7 @@ internal static class FormEditing
                 : state;
 
         private FieldText EditSelected(char character)
-            => state.SelectedField.Edit(state.SelectedText, character);
+            => state.SelectedField.InsertBefore(state.SelectedText, character);
 
         private FieldText EraseInSelected(int index)
             => state.SelectedField.Erase(state.SelectedText.Value, index);

@@ -12,7 +12,7 @@ internal sealed class ChoiceTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("", 0), 'a'), Is.EqualTo(new FieldText("A", 0)));
+		Assert.That(field.InsertBefore(new FieldText("", 0), 'a'), Is.EqualTo(new FieldText("A", 0)));
 	}
 
 	[Test]
@@ -20,7 +20,15 @@ internal sealed class ChoiceTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("A", 0), 'B'), Is.EqualTo(new FieldText("B", 0)));
+		Assert.That(field.InsertBefore(new FieldText("A", 0), 'B'), Is.EqualTo(new FieldText("B", 0)));
+	}
+
+	[Test]
+	public void OverwritingReplacesTheCurrentKey()
+	{
+		var field = CreateField();
+
+		Assert.That(field.InsertAt(new FieldText("A", 0), 'b'), Is.EqualTo(new FieldText("B", 0)));
 	}
 
 	[Test]

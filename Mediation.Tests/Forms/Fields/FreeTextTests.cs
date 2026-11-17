@@ -47,7 +47,23 @@ internal sealed class FreeTextTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("ac", 1), 'b'), Is.EqualTo(new FieldText("abc", 2)));
+		Assert.That(field.InsertBefore(new FieldText("ac", 1), 'b'), Is.EqualTo(new FieldText("abc", 2)));
+	}
+
+	[Test]
+	public void OverwritingReplacesTheCharacterAtTheCaret()
+	{
+		var field = CreateField();
+
+		Assert.That(field.InsertAt(new FieldText("abc", 1), 'x'), Is.EqualTo(new FieldText("axc", 2)));
+	}
+
+	[Test]
+	public void OverwritingAtTheEndAppends()
+	{
+		var field = CreateField();
+
+		Assert.That(field.InsertAt(new FieldText("ab", 2), 'c'), Is.EqualTo(new FieldText("abc", 3)));
 	}
 
 	[Test]

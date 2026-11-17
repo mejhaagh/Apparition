@@ -1,7 +1,7 @@
-using System.Globalization;
 using Apparition.Mediation.Forms;
 using Apparition.Mediation.Forms.Fields;
 using NUnit.Framework;
+using System.Globalization;
 
 namespace Apparition.Mediation.Tests.Forms.Fields;
 
@@ -47,7 +47,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("-1", 2), '0'), Is.EqualTo(new FieldText("-10", 3)));
+		Assert.That(field.InsertBefore(new FieldText("-1", 2), '0'), Is.EqualTo(new FieldText("-10", 3)));
 	}
 
 	[Test]
@@ -55,7 +55,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("15", 1), '0'), Is.EqualTo(new FieldText("105", 2)));
+		Assert.That(field.InsertBefore(new FieldText("15", 1), '0'), Is.EqualTo(new FieldText("105", 2)));
 	}
 
 	[Test]
@@ -63,7 +63,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("-5", 1), '0'), Is.EqualTo(new FieldText("-5", 1)));
+		Assert.That(field.InsertBefore(new FieldText("-5", 1), '0'), Is.EqualTo(new FieldText("-5", 1)));
 	}
 
 	[Test]
@@ -71,7 +71,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("0", 1), '-'), Is.EqualTo(new FieldText("0-", 2)));
+		Assert.That(field.InsertBefore(new FieldText("0", 1), '-'), Is.EqualTo(new FieldText("0-", 2)));
 	}
 
 	[Test]
@@ -79,7 +79,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("0", 1), '0'), Is.EqualTo(new FieldText("0", 1)));
+		Assert.That(field.InsertBefore(new FieldText("0", 1), '0'), Is.EqualTo(new FieldText("0", 1)));
 	}
 
 	[Test]
@@ -87,7 +87,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("0", 1), '7'), Is.EqualTo(new FieldText("7", 1)));
+		Assert.That(field.InsertBefore(new FieldText("0", 1), '7'), Is.EqualTo(new FieldText("7", 1)));
 	}
 
 	[Test]
@@ -95,7 +95,31 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit(new FieldText("-", 1), '0'), Is.EqualTo(new FieldText("0", 1)));
+		Assert.That(field.InsertBefore(new FieldText("-", 1), '0'), Is.EqualTo(new FieldText("0", 1)));
+	}
+
+	[Test]
+	public void OverwritingReplacesTheDigitAtTheCaret()
+	{
+		var field = CreateField();
+
+		Assert.That(field.InsertAt(new FieldText("105", 0), '2'), Is.EqualTo(new FieldText("205", 1)));
+	}
+
+	[Test]
+	public void OverwritingTheFirstDigitWithZeroRemovesTheZeros()
+	{
+		var field = CreateField();
+
+		Assert.That(field.InsertAt(new FieldText("105", 0), '0'), Is.EqualTo(new FieldText("5", 0)));
+	}
+
+	[Test]
+	public void OverwritingTheMinusWithDigitMakesTheNumberPositive()
+	{
+		var field = CreateField();
+
+		Assert.That(field.InsertAt(new FieldText("-5", 0), '3'), Is.EqualTo(new FieldText("35", 1)));
 	}
 
 	[Test]
