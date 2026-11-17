@@ -1,3 +1,4 @@
+using System.Globalization;
 using Apparition.Mediation.Actuation;
 using Apparition.Mediation.Actuation.Actuators;
 using Apparition.Mediation.Forms;
@@ -76,7 +77,7 @@ internal sealed class FormEditorTests
 	[Test]
 	public async Task EnterOnSubmitCompletesWhenEveryFieldCanBeParsed()
 	{
-		var editor = CreateEditor(CreateState([new Integer()], ["1"], selected: 1));
+		var editor = CreateEditor(CreateState([new Integer(CultureInfo.InvariantCulture)], ["1"], selected: 1));
 
 		var events = await editor.Handle(KeyPress(Enter));
 
@@ -86,7 +87,7 @@ internal sealed class FormEditorTests
 	[Test]
 	public async Task EnterOnSubmitProducesNoOutputWhenAFieldCannotBeParsed()
 	{
-		var editor = CreateEditor(CreateState([new Integer()], ["-"], selected: 1));
+		var editor = CreateEditor(CreateState([new Integer(CultureInfo.InvariantCulture)], ["-"], selected: 1));
 
 		var events = await editor.Handle(KeyPress(Enter));
 
@@ -107,7 +108,7 @@ internal sealed class FormEditorTests
 	[Test]
 	public async Task CharacterTheFieldRejectsProducesNoOutput()
 	{
-		var editor = CreateEditor(CreateState([new Integer()], ["1"], selected: 0));
+		var editor = CreateEditor(CreateState([new Integer(CultureInfo.InvariantCulture)], ["1"], selected: 0));
 
 		var events = await editor.Handle(KeyPress('x'));
 

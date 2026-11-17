@@ -1,3 +1,4 @@
+using System.Globalization;
 using Apparition.Mediation.Forms;
 using Apparition.Mediation.Forms.Fields;
 using NUnit.Framework;
@@ -10,7 +11,7 @@ internal sealed class FormSubmissionTests
 	[Test]
 	public void CollectedFieldsHoldTheTextOfEachField()
 	{
-		var field = new Integer();
+		var field = new Integer(CultureInfo.InvariantCulture);
 		var state = CreateState([new FreeText(), field], ["a", "42"]);
 
 		Assert.That(state.Collect().Read(field), Is.EqualTo(42));
@@ -19,7 +20,7 @@ internal sealed class FormSubmissionTests
 	[Test]
 	public void SubmitIsPossibleWhenEveryFieldCanBeParsed()
 	{
-		var state = CreateState([new FreeText(), new Integer()], ["", "1"]);
+		var state = CreateState([new FreeText(), new Integer(CultureInfo.InvariantCulture)], ["", "1"]);
 
 		Assert.That(state.CanSubmit(), Is.True);
 	}
@@ -27,7 +28,7 @@ internal sealed class FormSubmissionTests
 	[Test]
 	public void SubmitIsNotPossibleWhenAFieldCannotBeParsed()
 	{
-		var state = CreateState([new FreeText(), new Integer()], ["", "-"]);
+		var state = CreateState([new FreeText(), new Integer(CultureInfo.InvariantCulture)], ["", "-"]);
 
 		Assert.That(state.CanSubmit(), Is.False);
 	}

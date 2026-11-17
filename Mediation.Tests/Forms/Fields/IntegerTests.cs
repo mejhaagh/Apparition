@@ -1,3 +1,4 @@
+using System.Globalization;
 using Apparition.Mediation.Forms;
 using Apparition.Mediation.Forms.Fields;
 using NUnit.Framework;
@@ -74,5 +75,32 @@ internal sealed class IntegerTests
 		Assert.That(field.Format(-12), Is.EqualTo("-12"));
 	}
 
-	private static IField<int> CreateField() => new Integer();
+	[TestCase("en-US", "10,000")]
+	[TestCase("nl-NL", "10.000")]
+	public void NumberIsDisplayedWithGroupSeparatorOfCulture(string cultureName, string expected)
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo(cultureName));
+
+		Assert.That(field.Display("10000"), Is.EqualTo(expected));
+	}
+
+	[Test]
+	public void NegativeNumberIsDisplayedWithGroupSeparator()
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
+
+		Assert.That(field.Display("-12345"), Is.EqualTo("-12,345"));
+	}
+
+	[TestCase("")]
+	[TestCase("-")]
+	public void TextWithoutDigitsIsDisplayedUnchanged(string text)
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
+
+		Assert.That(field.Display(text), Is.EqualTo(text));
+	}
+
+	private static IField<int> CreateField() => CreateField(CultureInfo.InvariantCulture);
+	private static IField<int> CreateField(CultureInfo culture) => new Integer(culture);
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Apparition.Mediation.Forms;
 using Apparition.Mediation.Forms.Fields;
 using NUnit.Framework;
@@ -70,5 +71,14 @@ internal sealed class NaturalTests
 		Assert.That(field.Format(12), Is.EqualTo("12"));
 	}
 
-	private static IField<int> CreateField() => new Natural();
+	[Test]
+	public void NumberIsDisplayedWithGroupSeparatorOfCulture()
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo("nl-NL"));
+
+		Assert.That(field.Display("10000"), Is.EqualTo("10.000"));
+	}
+
+	private static IField<int> CreateField() => CreateField(CultureInfo.InvariantCulture);
+	private static IField<int> CreateField(CultureInfo culture) => new Natural(culture);
 }

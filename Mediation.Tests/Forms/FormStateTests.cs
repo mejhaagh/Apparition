@@ -1,3 +1,4 @@
+using System.Globalization;
 using Apparition.Mediation.Forms;
 using Apparition.Mediation.Forms.Fields;
 using NUnit.Framework;
@@ -87,7 +88,7 @@ internal sealed class FormStateTests
 	[Test]
 	public void TypingCharacterTheFieldRejectsKeepsText()
 	{
-		var field = new Integer();
+		var field = new Integer(CultureInfo.InvariantCulture);
 		var state = CreateState(field);
 
 		var typed = state.Type('4').Type('x');

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Apparition.Mediation.Forms.Fields;
 
 namespace Apparition.Mediation.Forms;
@@ -5,8 +6,10 @@ namespace Apparition.Mediation.Forms;
 public static class Field
 {
 	public static IField<string> Text() => new FreeText();
-	public static IField<int> Number() => new Integer();
-	public static IField<int> Natural() => new Natural();
+	public static IField<int> Number() => Number(CultureInfo.CurrentCulture);
+	public static IField<int> Number(CultureInfo culture) => new Integer(culture);
+	public static IField<int> Natural() => Natural(CultureInfo.CurrentCulture);
+	public static IField<int> Natural(CultureInfo culture) => new Natural(culture);
 
 	/// <summary>
 	/// A field that selects one of <paramref name="options"/> by typing its key, which must be an upper-case letter.

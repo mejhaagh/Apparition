@@ -1,3 +1,4 @@
+using System.Globalization;
 using Apparition.Mediation.Forms;
 using Apparition.Mediation.Forms.Fields;
 using Apparition.Mediation.Projection.Projectors;
@@ -13,7 +14,7 @@ internal sealed class FormProjectorTests
 	[Test]
 	public void EachFieldShowsItsTextBelowItsTitle()
 	{
-		FormEntry[] entries = [FormEntry.Of("Name", new FreeText(), "Bob"), FormEntry.Of("Age", new Integer(), 30)];
+		FormEntry[] entries = [FormEntry.Of("Name", new FreeText(), "Bob"), FormEntry.Of("Age", new Integer(CultureInfo.InvariantCulture), 30)];
 
 		var lines = Render(entries, FormState.Start(entries));
 
@@ -60,7 +61,7 @@ internal sealed class FormProjectorTests
 	[Test]
 	public void SubmitIsDimmedWhenFormCannotBeSubmitted()
 	{
-		FormEntry[] entries = [FormEntry.Of("Age", new Integer())];
+		FormEntry[] entries = [FormEntry.Of("Age", new Integer(CultureInfo.InvariantCulture))];
 
 		string output = RenderAnsi(entries, FormState.Start(entries));
 
@@ -70,7 +71,7 @@ internal sealed class FormProjectorTests
 	[Test]
 	public void SubmitIsNotDimmedWhenFormCanBeSubmitted()
 	{
-		FormEntry[] entries = [FormEntry.Of("Age", new Integer(), 30)];
+		FormEntry[] entries = [FormEntry.Of("Age", new Integer(CultureInfo.InvariantCulture), 30)];
 
 		string output = RenderAnsi(entries, FormState.Start(entries));
 
@@ -89,6 +90,16 @@ internal sealed class FormProjectorTests
 			Assert.That(lines[0], Does.Contain("[Name]"));
 			Assert.That(lines[1], Does.Contain("[red]"));
 		}
+	}
+
+	[Test]
+	public void FieldTextIsShownAsTheFieldDisplaysIt()
+	{
+		FormEntry[] entries = [FormEntry.Of("Amount", new Integer(CultureInfo.GetCultureInfo("en-US")), 10000)];
+
+		var lines = Render(entries, FormState.Start(entries));
+
+		Assert.That(lines[1], Does.Contain("10,000"));
 	}
 
 	private static IReadOnlyList<string> Render(IReadOnlyList<FormEntry> entries, FormState form)
