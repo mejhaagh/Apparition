@@ -141,6 +141,25 @@ internal sealed class FormStateTests
 	}
 
 	[Test]
+	public void DeleteErasesTheCharacterAtTheCaret()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var erased = state.Type('a').Type('b').Type('c').MoveHome().MoveRight().Delete();
+
+		Assert.That(erased.Collect().Read(field), Is.EqualTo("ac"));
+	}
+
+	[Test]
+	public void DeleteAtTheEndReturnsSameState()
+	{
+		var state = CreateState(new FreeText()).Type('a');
+
+		Assert.That(state.Delete(), Is.SameAs(state));
+	}
+
+	[Test]
 	public void MovingLeftTypesBeforeTheLastCharacter()
 	{
 		var field = new FreeText();

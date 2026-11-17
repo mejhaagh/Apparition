@@ -22,6 +22,7 @@ public sealed class FormEditor(FormState form) : IActuator<FormState>
         Home => Update(_form.MoveHome()),
         ConsoleKey.End => Update(_form.MoveEnd()),
         Backspace => Update(_form.Backspace()),
+        ConsoleKey.Delete => Update(_form.Delete()),
         _ when char.IsControl(keyPress.KeyChar) => DoNothing(),
         _ => Update(_form.Type(keyPress.KeyChar))
     };

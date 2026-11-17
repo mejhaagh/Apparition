@@ -87,6 +87,14 @@ internal static class FormEditing
             ? state
             : state.Write(state.EraseInSelected(state.SelectedText.Caret - 1));
 
+        /// <summary>
+        /// Erases the character at the caret in the selected field. Returns the same state when Submit is selected
+        /// or the text does not change.
+        /// </summary>
+        public FormState Delete() => state.IsSubmitSelected
+            ? state
+            : state.Write(state.EraseInSelected(state.SelectedText.Caret));
+
         private FormState Select(int index)
         {
             int selected = Math.Clamp(index, 0, state.SubmitIndex);

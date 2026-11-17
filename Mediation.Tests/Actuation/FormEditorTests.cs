@@ -137,6 +137,18 @@ internal sealed class FormEditorTests
 	}
 
 	[Test]
+	public async Task DeleteRemovesTheCharacterAtTheCaret()
+	{
+		var field = new FreeText();
+		var editor = CreateEditor(CreateState([field], ["ab"], selected: 0));
+
+		await editor.Handle(KeyPress(Home));
+		var events = await editor.Handle(KeyPress(Delete));
+
+		Assert.That(EmittedState(events).Collect().Read(field), Is.EqualTo("b"));
+	}
+
+	[Test]
 	public async Task LeftArrowMovesTheCaretBack()
 	{
 		var field = new FreeText();
