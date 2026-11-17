@@ -100,7 +100,7 @@ internal sealed class NaturalTests
 	{
 		var field = CreateField(CultureInfo.GetCultureInfo("nl-NL"));
 
-		Assert.That(field.Display("10000"), Is.EqualTo("10.000"));
+		Assert.That(field.Display(new FieldText("10000", 5)).Value, Is.EqualTo("10.000"));
 	}
 
 	private static IField<int> CreateField() => CreateField(CultureInfo.InvariantCulture);

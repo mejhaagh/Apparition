@@ -9,7 +9,7 @@ internal sealed class Choice<TOption>(IReadOnlyDictionary<char, TOption> options
 	FieldText IField.Edit(FieldText text, char character) => new(char.ToUpperInvariant(character).ToString(), 0);
 	FieldText IField.Erase(string text, int index) => new(string.Empty, 0);
 	FieldText IField.PlaceCaret(FieldText text) => text.ClampCaret(0, 0);
-	string IField.Display(string text) => Displaying.Verbatim(text);
+	FieldText IField.Display(FieldText text) => text;
 
 	bool IField<TOption>.TryParse(string text, out TOption value) => TryParse(text, out value);
 

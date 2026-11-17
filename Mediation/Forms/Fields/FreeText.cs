@@ -6,7 +6,7 @@ internal sealed class FreeText : IField<string>
 	FieldText IField.Edit(FieldText text, char character) => text.Insert(character);
 	FieldText IField.Erase(string text, int index) => FieldText.EraseAt(text, index);
 	FieldText IField.PlaceCaret(FieldText text) => text.ClampCaret(0, text.Value.Length);
-	string IField.Display(string text) => Displaying.Verbatim(text);
+	FieldText IField.Display(FieldText text) => text;
 
 	string IField<string>.Format(string value) => value;
 

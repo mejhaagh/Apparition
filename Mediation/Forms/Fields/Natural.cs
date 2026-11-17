@@ -10,7 +10,7 @@ internal sealed class Natural(CultureInfo culture) : IField<int>
 	FieldText IField.Edit(FieldText text, char character) => _integer.Edit(text, character);
 	FieldText IField.Erase(string text, int index) => _integer.Erase(text, index);
 	FieldText IField.PlaceCaret(FieldText text) => _integer.PlaceCaret(text);
-	string IField.Display(string text) => _integer.Display(text);
+	FieldText IField.Display(FieldText text) => _integer.Display(text);
 
 	bool IField<int>.TryParse(string text, out int value)
 	{

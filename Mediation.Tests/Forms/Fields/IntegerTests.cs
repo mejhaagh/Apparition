@@ -172,7 +172,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField(CultureInfo.GetCultureInfo(cultureName));
 
-		Assert.That(field.Display("10000"), Is.EqualTo(expected));
+		Assert.That(field.Display(new FieldText("10000", 5)).Value, Is.EqualTo(expected));
 	}
 
 	[Test]
@@ -180,7 +180,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
 
-		Assert.That(field.Display("-12345"), Is.EqualTo("-12,345"));
+		Assert.That(field.Display(new FieldText("-12345", 6)).Value, Is.EqualTo("-12,345"));
 	}
 
 	[TestCase("")]
@@ -188,8 +188,41 @@ internal sealed class IntegerTests
 	public void TextWithoutDigitsIsDisplayedUnchanged(string text)
 	{
 		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
+		var shown = new FieldText(text, text.Length);
 
-		Assert.That(field.Display(text), Is.EqualTo(text));
+		Assert.That(field.Display(shown), Is.EqualTo(shown));
+	}
+
+	[Test]
+	public void DisplayedCaretStaysBeforeTheSameDigits()
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
+
+		Assert.That(field.Display(new FieldText("12345", 2)), Is.EqualTo(new FieldText("12,345", 3)));
+	}
+
+	[Test]
+	public void DisplayedCaretAtTheEndStaysAtTheEnd()
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
+
+		Assert.That(field.Display(new FieldText("12345", 5)), Is.EqualTo(new FieldText("12,345", 6)));
+	}
+
+	[Test]
+	public void DisplayedCaretBeforeTheMinusStaysAtTheStart()
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
+
+		Assert.That(field.Display(new FieldText("-12345", 0)), Is.EqualTo(new FieldText("-12,345", 0)));
+	}
+
+	[Test]
+	public void DisplayedCaretAfterTheMinusStaysBeforeTheFirstDigit()
+	{
+		var field = CreateField(CultureInfo.GetCultureInfo("en-US"));
+
+		Assert.That(field.Display(new FieldText("-12345", 1)), Is.EqualTo(new FieldText("-12,345", 1)));
 	}
 
 	private static IField<int> CreateField() => CreateField(CultureInfo.InvariantCulture);

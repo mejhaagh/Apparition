@@ -29,9 +29,9 @@ public interface IField
 	internal FieldText PlaceCaret(FieldText text);
 
 	/// <summary>
-	/// How <paramref name="text"/> is shown to the user.
+	/// How <paramref name="text"/> is shown to the user, with the caret at the matching position.
 	/// </summary>
-	internal string Display(string text);
+	internal FieldText Display(FieldText text);
 }
 
 public interface IField<T> : IField

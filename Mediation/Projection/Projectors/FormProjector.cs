@@ -46,7 +46,7 @@ public sealed class FormProjector(IReadOnlyList<FormEntry> entries) : IProjector
                                     (false, true) => new Style(),
                                     (false, false) => new Style(foreground: Color.Red)
                                 };
-            string text = Markup.Escape(_form.Fields[index].Display(_form.Texts[index].Value));
+            string text = Markup.Escape(_form.Fields[index].Display(_form.Texts[index]).Value);
             var rows = new Rows(
                 new Markup($"──{Markup.Escape(title)}──", headerStyle),
                 new Markup(selected
