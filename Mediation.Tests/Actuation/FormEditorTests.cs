@@ -137,6 +137,66 @@ internal sealed class FormEditorTests
 	}
 
 	[Test]
+	public async Task LeftArrowMovesTheCaretBack()
+	{
+		var field = new FreeText();
+		var editor = CreateEditor(CreateState([field], ["ab"], selected: 0));
+
+		await editor.Handle(KeyPress(LeftArrow));
+		var events = await editor.Handle(KeyPress('x'));
+
+		Assert.That(EmittedState(events).Collect().Read(field), Is.EqualTo("axb"));
+	}
+
+	[Test]
+	public async Task RightArrowMovesTheCaretForward()
+	{
+		var field = new FreeText();
+		var editor = CreateEditor(CreateState([field], ["ab"], selected: 0));
+
+		await editor.Handle(KeyPress(Home));
+		await editor.Handle(KeyPress(RightArrow));
+		var events = await editor.Handle(KeyPress('x'));
+
+		Assert.That(EmittedState(events).Collect().Read(field), Is.EqualTo("axb"));
+	}
+
+	[Test]
+	public async Task HomeMovesTheCaretToTheStart()
+	{
+		var field = new FreeText();
+		var editor = CreateEditor(CreateState([field], ["ab"], selected: 0));
+
+		await editor.Handle(KeyPress(Home));
+		var events = await editor.Handle(KeyPress('x'));
+
+		Assert.That(EmittedState(events).Collect().Read(field), Is.EqualTo("xab"));
+	}
+
+	[Test]
+	public async Task EndMovesTheCaretToTheEnd()
+	{
+		var field = new FreeText();
+		var editor = CreateEditor(CreateState([field], ["ab"], selected: 0));
+
+		await editor.Handle(KeyPress(Home));
+		await editor.Handle(KeyPress(End));
+		var events = await editor.Handle(KeyPress('x'));
+
+		Assert.That(EmittedState(events).Collect().Read(field), Is.EqualTo("abx"));
+	}
+
+	[Test]
+	public async Task RightArrowAtTheEndProducesNoOutput()
+	{
+		var editor = CreateEditor(CreateState([new FreeText()], ["ab"], selected: 0));
+
+		var events = await editor.Handle(KeyPress(RightArrow));
+
+		Assert.That(events, Is.Empty);
+	}
+
+	[Test]
 	public async Task ControlCharacterProducesNoOutput()
 	{
 		var editor = CreateEditor(CreateState([new FreeText()], [""], selected: 0));

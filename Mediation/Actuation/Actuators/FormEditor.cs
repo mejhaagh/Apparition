@@ -17,6 +17,10 @@ public sealed class FormEditor(FormState form) : IActuator<FormState>
         Enter when _form.IsSubmitSelected => Submit(),
         Enter or DownArrow => Update(_form.MoveDown()),
         UpArrow => Update(_form.MoveUp()),
+        LeftArrow => Update(_form.MoveLeft()),
+        RightArrow => Update(_form.MoveRight()),
+        Home => Update(_form.MoveHome()),
+        ConsoleKey.End => Update(_form.MoveEnd()),
         Backspace => Update(_form.Backspace()),
         _ when char.IsControl(keyPress.KeyChar) => DoNothing(),
         _ => Update(_form.Type(keyPress.KeyChar))
