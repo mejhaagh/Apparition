@@ -16,6 +16,11 @@ public interface IField
 	/// The text that results from typing <paramref name="character"/> into <paramref name="text"/>.
 	/// </summary>
 	internal string Edit(string text, char character);
+
+	/// <summary>
+	/// How <paramref name="text"/> is shown to the user.
+	/// </summary>
+	internal string Display(string text);
 }
 
 public interface IField<T> : IField

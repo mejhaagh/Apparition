@@ -6,6 +6,7 @@ internal sealed class Natural : IField<int>
 
 	bool IField.Accepts(string text) => IsDigits(text) && _integer.Accepts(text);
 	string IField.Edit(string text, char character) => Typing.Append(text, character);
+	string IField.Display(string text) => Displaying.Verbatim(text);
 
 	bool IField<int>.TryParse(string text, out int value)
 	{
