@@ -141,6 +141,39 @@ internal sealed class FormStateTests
 	}
 
 	[Test]
+	public void TypingWhileOverwritingReplacesTheCharacterAtTheCaret()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var typed = state.Type('a').Type('b').MoveHome().ToggleOverwrite().Type('x');
+
+		Assert.That(typed.Collect().Read(field), Is.EqualTo("xb"));
+	}
+
+	[Test]
+	public void TogglingOverwriteTwiceInsertsAgain()
+	{
+		var field = new FreeText();
+		var state = CreateState(field);
+
+		var typed = state.Type('a').Type('b').MoveHome().ToggleOverwrite().ToggleOverwrite().Type('x');
+
+		Assert.That(typed.Collect().Read(field), Is.EqualTo("xab"));
+	}
+
+	[Test]
+	public void OverwritingStaysOnWhenAnotherFieldIsSelected()
+	{
+		var second = new FreeText();
+		var state = CreateState(new FreeText(), second);
+
+		var typed = state.ToggleOverwrite().MoveDown().Type('a').Type('b').MoveHome().Type('x');
+
+		Assert.That(typed.Collect().Read(second), Is.EqualTo("xb"));
+	}
+
+	[Test]
 	public void DeleteErasesTheCharacterAtTheCaret()
 	{
 		var field = new FreeText();

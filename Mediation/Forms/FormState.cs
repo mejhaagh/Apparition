@@ -3,10 +3,12 @@ using System.Collections.Immutable;
 namespace Apparition.Mediation.Forms;
 
 /// <summary>
-/// A form being filled in: the text and caret of each field, and the selected entry.
+/// A form being filled in: the text and caret of each field, the selected entry, and whether typing overwrites.
 /// The entry after the last field is Submit.
 /// </summary>
-public sealed record FormState(ImmutableList<IField> Fields, ImmutableList<FieldText> Texts, int Selected)
+public sealed record FormState(
+    ImmutableList<IField> Fields, ImmutableList<FieldText> Texts,
+    int Selected, bool IsOverwriting)
 {
     internal int SubmitIndex => Fields.Count;
     internal bool IsSubmitSelected => Selected == SubmitIndex;
@@ -18,7 +20,8 @@ public sealed record FormState(ImmutableList<IField> Fields, ImmutableList<Field
         : new FormState(
             [.. entries.Select(entry => entry.Field)],
             [.. entries.Select(entry => entry.InitialText)],
-            Selected: 0);
+            Selected: 0,
+            IsOverwriting: false);
 }
 
 public static class FormSubmission
@@ -72,8 +75,13 @@ internal static class FormEditing
         public FormState MoveEnd() => state.PlaceCaret(int.MaxValue);
 
         /// <summary>
-        /// Types <paramref name="character"/> at the caret of the selected field. Returns the same state when Submit
-        /// is selected or the field does not accept the resulting text.
+        /// Switches between inserting typed characters and overwriting the character at the caret, for every field.
+        /// </summary>
+        public FormState ToggleOverwrite() => state with { IsOverwriting = !state.IsOverwriting };
+
+        /// <summary>
+        /// Types <paramref name="character"/> at the caret of the selected field, before or over the character there.
+        /// Returns the same state when Submit is selected or the field does not accept the resulting text.
         /// </summary>
         public FormState Type(char character) => state.IsSubmitSelected
             ? state
@@ -113,8 +121,9 @@ internal static class FormEditing
                 ? state with { Texts = state.Texts.SetItem(state.Selected, edited) }
                 : state;
 
-        private FieldText EditSelected(char character)
-            => state.SelectedField.InsertBefore(state.SelectedText, character);
+        private FieldText EditSelected(char character) => state.IsOverwriting
+            ? state.SelectedField.InsertAt(state.SelectedText, character)
+            : state.SelectedField.InsertBefore(state.SelectedText, character);
 
         private FieldText EraseInSelected(int index)
             => state.SelectedField.Erase(state.SelectedText.Value, index);

@@ -33,5 +33,5 @@ internal sealed class FormSubmissionTests
 		Assert.That(state.CanSubmit(), Is.False);
 	}
 
-	private static FormState CreateState(IField[] fields, string[] texts) => new([.. fields], [.. texts.Select(text => new FieldText(text, text.Length))], 0);
+	private static FormState CreateState(IField[] fields, string[] texts) => new([.. fields], [.. texts.Select(text => new FieldText(text, text.Length))], 0, IsOverwriting: false);
 }
