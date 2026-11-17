@@ -7,4 +7,12 @@ public static class Field
 	public static IField<string> Text() => new FreeText();
 	public static IField<int> Number() => new Integer();
 	public static IField<int> Natural() => new Natural();
+
+	/// <summary>
+	/// A field that selects one of <paramref name="options"/> by typing its key, which must be an upper-case letter.
+	/// </summary>
+	public static IField<TOption> Choice<TOption>(IReadOnlyDictionary<char, TOption> options)
+		=> options.Keys.All(char.IsUpper)
+			? new Choice<TOption>(options)
+			: throw new ArgumentException("Every key must be an upper-case letter.", nameof(options));
 }

@@ -1,0 +1,26 @@
+namespace Apparition.Mediation.Forms.Fields;
+
+/// <summary>
+/// One option out of a fixed set, selected by typing its key. A lower-case letter selects the option of its upper-case key.
+/// </summary>
+internal sealed class Choice<TOption>(IReadOnlyDictionary<char, TOption> options) : IField<TOption>
+{
+	bool IField.Accepts(string text) => text is "" || TryParse(text, out _);
+	string IField.Edit(string text, char character) => char.ToUpperInvariant(character).ToString();
+	string IField.Display(string text) => Displaying.Verbatim(text);
+
+	bool IField<TOption>.TryParse(string text, out TOption value) => TryParse(text, out value);
+
+	string IField<TOption>.Format(TOption value)
+		=> options
+			.Where(option => EqualityComparer<TOption>.Default.Equals(option.Value, value))
+			.Select(option => option.Key.ToString())
+			.FirstOrDefault()
+		?? throw new ArgumentException("The value is not one of the options of this field.", nameof(value));
+
+	private bool TryParse(string text, out TOption value)
+	{
+		value = default!;
+		return text.Length == 1 && options.TryGetValue(text[0], out value!);
+	}
+}
