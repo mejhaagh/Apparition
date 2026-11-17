@@ -50,7 +50,7 @@ internal sealed class NaturalTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit("0", '7'), Is.EqualTo("7"));
+		Assert.That(field.Edit(new FieldText("0", 1), '7'), Is.EqualTo(new FieldText("7", 1)));
 	}
 
 	[Test]

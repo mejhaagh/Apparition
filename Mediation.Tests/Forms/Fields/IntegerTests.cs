@@ -47,7 +47,31 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit("-1", '0'), Is.EqualTo("-10"));
+		Assert.That(field.Edit(new FieldText("-1", 2), '0'), Is.EqualTo(new FieldText("-10", 3)));
+	}
+
+	[Test]
+	public void TypingDigitInsertsItAtTheCaret()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit(new FieldText("15", 1), '0'), Is.EqualTo(new FieldText("105", 2)));
+	}
+
+	[Test]
+	public void TypingZeroBeforeTheDigitsIsUndone()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit(new FieldText("-5", 1), '0'), Is.EqualTo(new FieldText("-5", 1)));
+	}
+
+	[Test]
+	public void TypingMinusAfterZeroIsLeftForAcceptsToReject()
+	{
+		var field = CreateField();
+
+		Assert.That(field.Edit(new FieldText("0", 1), '-'), Is.EqualTo(new FieldText("0-", 2)));
 	}
 
 	[Test]
@@ -55,7 +79,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit("0", '0'), Is.EqualTo("0"));
+		Assert.That(field.Edit(new FieldText("0", 1), '0'), Is.EqualTo(new FieldText("0", 1)));
 	}
 
 	[Test]
@@ -63,7 +87,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit("0", '7'), Is.EqualTo("7"));
+		Assert.That(field.Edit(new FieldText("0", 1), '7'), Is.EqualTo(new FieldText("7", 1)));
 	}
 
 	[Test]
@@ -71,7 +95,7 @@ internal sealed class IntegerTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit("-", '0'), Is.EqualTo("0"));
+		Assert.That(field.Edit(new FieldText("-", 1), '0'), Is.EqualTo(new FieldText("0", 1)));
 	}
 
 	[TestCase("2147483648")]

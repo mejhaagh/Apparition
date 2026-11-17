@@ -6,7 +6,7 @@ namespace Apparition.Mediation.Forms.Fields;
 internal sealed class Choice<TOption>(IReadOnlyDictionary<char, TOption> options) : IField<TOption>
 {
 	bool IField.Accepts(string text) => text is "" || TryParse(text, out _);
-	string IField.Edit(string text, char character) => char.ToUpperInvariant(character).ToString();
+	FieldText IField.Edit(FieldText text, char character) => new(char.ToUpperInvariant(character).ToString(), 0);
 	string IField.Display(string text) => Displaying.Verbatim(text);
 
 	bool IField<TOption>.TryParse(string text, out TOption value) => TryParse(text, out value);

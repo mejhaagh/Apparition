@@ -52,7 +52,7 @@ internal static class FormEditing
         /// </summary>
         public FormState Type(char character) => state.IsSubmitSelected
             ? state
-            : state.SetSelectedText(state.SelectedField.Edit(state.SelectedText, character));
+            : state.SetSelectedText(state.EditSelected(character).Text);
 
         /// <summary>
         /// Removes the last character of the selected field. Returns the same state when Submit is selected
@@ -73,5 +73,8 @@ internal static class FormEditing
         private FormState SetSelectedText(string text) => state.SelectedField.Accepts(text)
             ? state with { Texts = state.Texts.SetItem(state.Selected, text) }
             : state;
+
+        private FieldText EditSelected(char character)
+            => state.SelectedField.Edit(FieldText.Of(state.SelectedText), character);
     }
 }

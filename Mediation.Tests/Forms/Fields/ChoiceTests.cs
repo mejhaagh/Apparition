@@ -12,7 +12,7 @@ internal sealed class ChoiceTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit("", 'a'), Is.EqualTo("A"));
+		Assert.That(field.Edit(new FieldText("", 0), 'a'), Is.EqualTo(new FieldText("A", 0)));
 	}
 
 	[Test]
@@ -20,7 +20,7 @@ internal sealed class ChoiceTests
 	{
 		var field = CreateField();
 
-		Assert.That(field.Edit("A", 'B'), Is.EqualTo("B"));
+		Assert.That(field.Edit(new FieldText("A", 0), 'B'), Is.EqualTo(new FieldText("B", 0)));
 	}
 
 	[TestCase("")]

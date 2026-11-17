@@ -13,9 +13,9 @@ public interface IField
 	internal bool CanParse(string text);
 
 	/// <summary>
-	/// The text that results from typing <paramref name="character"/> into <paramref name="text"/>.
+	/// The text and caret that result from typing <paramref name="character"/> at the caret of <paramref name="text"/>.
 	/// </summary>
-	internal string Edit(string text, char character);
+	internal FieldText Edit(FieldText text, char character);
 
 	/// <summary>
 	/// How <paramref name="text"/> is shown to the user.
