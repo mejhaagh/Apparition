@@ -8,6 +8,7 @@ using Apparition.Presentation.Scenes;
 using Apparition.Types;
 using JetBrains.Annotations;
 using Spectre.Console;
+using System.Globalization;
 using System.Reactive;
 
 namespace Apparition;
@@ -46,7 +47,14 @@ public static class Scene
     /// A scene that shows <paramref name="bars"/> as a horizontal bar graph and completes once the user presses Enter.
     /// </summary>
     public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars)
-        => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars)));
+        => BarGraph(title, bars, CultureInfo.CurrentCulture);
+
+    /// <summary>
+    /// A scene that shows <paramref name="bars"/> as a horizontal bar graph, with values formatted for
+    /// <paramref name="culture"/>, and completes once the user presses Enter.
+    /// </summary>
+    public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars, CultureInfo culture)
+        => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars, culture)));
 
     private static SingleStep<TKey> MenuSelectionPlan<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
         where TKey : notnull
@@ -75,12 +83,14 @@ public static class Scene
             .ToCenteredLayout()
             .WithHeader(title);
 
-    private static ILayoutElement BarGraphLayout(string title, IReadOnlyList<Bar> bars)
+    private static ILayoutElement BarGraphLayout(string title, IReadOnlyList<Bar> bars, CultureInfo culture)
     {
         const int graphWidth = 60;
         var graph = bars.Aggregate(
-            new BarChart().Width(graphWidth),
-            (chart, bar) => chart.AddItem(Markup.Escape(bar.Label), bar.Value));
+            new BarChart { Culture = culture }
+                .Width(graphWidth)
+                .UseValueFormatter((value, valueCulture) => value.ToString("N0", valueCulture)),
+            (chart, bar) => chart.AddItem(Markup.Escape(bar.Label), bar.Value, bar.Color));
         return new Rows(graph, new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
             .ToCenteredLayout()
             .WithHeader(title);
