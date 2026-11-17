@@ -149,6 +149,19 @@ internal sealed class FormEditorTests
 	}
 
 	[Test]
+	public async Task InsertMakesTypingOverwrite()
+	{
+		var field = new FreeText();
+		var editor = CreateEditor(CreateState([field], ["ab"], selected: 0));
+
+		await editor.Handle(KeyPress(Home));
+		await editor.Handle(KeyPress(Insert));
+		var events = await editor.Handle(KeyPress('x'));
+
+		Assert.That(EmittedState(events).Collect().Read(field), Is.EqualTo("xb"));
+	}
+
+	[Test]
 	public async Task LeftArrowMovesTheCaretBack()
 	{
 		var field = new FreeText();
