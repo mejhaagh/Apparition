@@ -46,14 +46,22 @@ public sealed class FormProjector(IReadOnlyList<FormEntry> entries) : IProjector
                                     (false, true) => new Style(),
                                     (false, false) => new Style(foreground: Color.Red)
                                 };
-            string text = Markup.Escape(_form.Fields[index].Display(_form.Texts[index]).Value);
+            FieldText shown = _form.Fields[index].Display(_form.Texts[index]);
             var rows = new Rows(
                 new Markup($"──{Markup.Escape(title)}──", headerStyle),
                 new Markup(selected
-                    ? $"> {text}"
-                    : $"  {text}"));
+                    ? $"> {WithCaret(shown)}"
+                    : $"  {Markup.Escape(shown.Value)}"));
             return new Padder(rows, new Padding(0, 0, 0, 1));
         }
+
+        /// <summary>
+        /// Markup of the text with the character at the caret inverted, or an inverted space when the caret is at the end.
+        /// </summary>
+        private static string WithCaret(FieldText shown)
+            => $"{Markup.Escape(shown.BeforeCaret)}" +
+               $"[invert]{Markup.Escape(shown.AtCaretOrDefault(" "))}[/]" +
+               $"{Markup.Escape(shown.AfterCaret)}";
 
         private IRenderable RenderSubmit()
         {

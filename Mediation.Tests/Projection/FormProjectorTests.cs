@@ -102,6 +102,36 @@ internal sealed class FormProjectorTests
 		Assert.That(lines[1], Does.Contain("10,000"));
 	}
 
+	[Test]
+	public void CaretAtTheEndIsShownAsInvertedSpace()
+	{
+		FormEntry[] entries = [FormEntry.Of("Name", new FreeText(), "Bob")];
+
+		string output = RenderAnsi(entries, FormState.Start(entries));
+
+		Assert.That(output, Does.Contain("b\e[7m \e[0m"));
+	}
+
+	[Test]
+	public void CharacterAtTheCaretIsInverted()
+	{
+		FormEntry[] entries = [FormEntry.Of("Name", new FreeText(), "Bob")];
+
+		string output = RenderAnsi(entries, FormState.Start(entries).MoveLeft());
+
+		Assert.That(output, Does.Contain("\e[7mb\e[0m"));
+	}
+
+	[Test]
+	public void UnselectedFieldShowsNoCaret()
+	{
+		FormEntry[] entries = [FormEntry.Of("Name", new FreeText(), "Bob")];
+
+		string output = RenderAnsi(entries, FormState.Start(entries).MoveDown());
+
+		Assert.That(output, Does.Not.Contain("\e[7m"));
+	}
+
 	private static IReadOnlyList<string> Render(IReadOnlyList<FormEntry> entries, FormState form)
 	{
 		var console = new TestConsole().Width(100);
