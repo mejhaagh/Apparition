@@ -86,13 +86,11 @@ internal sealed class LoadingProgressTests
 	}
 
 	[Test]
-	public void ReportOfUndeclaredPhaseIsIgnored()
+	public void ReportOfUndeclaredPhaseThrows()
 	{
 		var progress = CreateProgress(Phase.Of("A"), Phase.Of("B"));
 
-		var reported = progress.Update(PhaseProgress.Of(Phase.Of("X"), 1, 1));
-
-		Assert.That(reported.GetProgress(), Is.Zero);
+		Assert.That(() => progress.Update(PhaseProgress.Of(Phase.Of("X"), 1, 1)), Throws.ArgumentException);
 	}
 
 	private static LoadingProgress CreateProgress(params Phase[] phases) => LoadingProgress.Start(phases);

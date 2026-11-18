@@ -20,9 +20,12 @@ public static class ProgressReporting
         /// <summary>
         /// Updates the progress according to an updated phase from <paramref name="update"/>.
         /// </summary>
+        /// <exception cref="ArgumentException">The phase of <paramref name="update"/> was not declared.</exception>
         public LoadingProgress Update(PhaseProgress update)
         {
             int phase = progress.Phases.IndexOf(update.Phase);
+            if (phase < 0)
+                throw new ArgumentException($"Phase '{update.Phase.Name}' was not declared.", nameof(update));
             int current = progress.Phases.IndexOf(progress.Current.Phase);
             bool isNextPhase = phase > current;
             bool isUpdated = phase == current &&
