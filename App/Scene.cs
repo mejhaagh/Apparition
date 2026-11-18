@@ -1,10 +1,12 @@
 using Apparition.Mediation.Actuation.Actuators;
 using Apparition.Mediation.Forms;
+using Apparition.Mediation.Loading;
 using Apparition.Mediation.Projection.Projectors;
 using Apparition.Presentation;
 using Apparition.Presentation.LayoutElements;
 using Apparition.Presentation.Plans;
 using Apparition.Presentation.Scenes;
+using Apparition.Presentation.Types;
 using Apparition.Types;
 using JetBrains.Annotations;
 using Spectre.Console;
@@ -57,6 +59,16 @@ public static class Scene
     public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars, CultureInfo culture, string valueFormat = "N0")
         => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars, culture, valueFormat)));
 
+    /// <summary>
+    /// A scene that shows the progress of <paramref name="work"/> through <paramref name="phases"/>, as reported by
+    /// <paramref name="updates"/>, and continues with its result. When the work fails, it shows the failure and aborts
+    /// once the user presses Enter.
+    /// </summary>
+    public static IScene<Outcome<TOut>> Loading<TOut>(
+        string title, IReadOnlyList<Phase> phases, IObservable<PhaseProgress> updates, Task<TOut> work)
+        where TOut : notnull
+        => new Interactive<Outcome<TOut>>(LoadingPlan(title, phases, updates, work));
+
     private static SingleStep<TKey> MenuSelectionPlan<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
         where TKey : notnull
     {
@@ -95,6 +107,17 @@ public static class Scene
         return new Rows(graph, new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
             .ToCenteredLayout()
             .WithHeader(title);
+    }
+
+    private static LoadingStep<TOut> LoadingPlan<TOut>(
+        string title, IReadOnlyList<Phase> phases, IObservable<PhaseProgress> updates, Task<TOut> work)
+        where TOut : notnull
+    {
+        var widget = new Widget<LoadingProgress>(new LoadingProjector());
+        var layout = widget
+            .ToCenteredLayout()
+            .WithHeader(title);
+        return new LoadingStep<TOut>(layout, widget, work, updates, LoadingProgress.Start(phases));
     }
 
     private static IPlan<TResult> SteppedPlan<T, TResult>(string title, IReadOnlyList<PlanningStepComponents<T>> stepsComponents, CombineResults<T, TResult> combine)
