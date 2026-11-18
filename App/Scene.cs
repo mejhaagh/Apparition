@@ -60,12 +60,12 @@ public static class Scene
         => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars, culture, valueFormat)));
 
     /// <summary>
-    /// A scene that shows the progress of <paramref name="work"/> through <paramref name="phases"/>, as reported by
+    /// A scene that starts <paramref name="work"/> and shows its progress through <paramref name="phases"/>, as reported by
     /// <paramref name="updates"/>, and continues with its result. When the work fails, it shows the failure and aborts
     /// once the user presses Enter.
     /// </summary>
     public static IScene<Outcome<TOut>> Loading<TOut>(
-        string title, IReadOnlyList<Phase> phases, IObservable<PhaseProgress> updates, Task<TOut> work)
+        string title, IReadOnlyList<Phase> phases, IObservable<PhaseProgress> updates, Func<Task<TOut>> work)
         where TOut : notnull
     {
         var widget = new Widget<LoadingProgress>(new LoadingProjector());
@@ -94,7 +94,7 @@ public static class Scene
             .WithPressEscapeToCancel();
         return new Interactive<Outcome<TOut>>(new FailureAcknowledgement<TOut>(
             new Cancellable<TOut>(cancellation =>
-                new ProgressStep<TOut>(layout, widget, work(cancellation), updates, LoadingProgress.Start(phases)))));
+                new ProgressStep<TOut>(layout, widget, () => work(cancellation), updates, LoadingProgress.Start(phases)))));
     }
 
     private static SingleStep<TKey> MenuSelectionPlan<TKey>(string title, IReadOnlyDictionary<TKey, string> options)

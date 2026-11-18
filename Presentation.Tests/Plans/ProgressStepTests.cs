@@ -40,6 +40,22 @@ internal sealed class ProgressStepTests
 	}
 
 	[Test]
+	public void ProgressReportedAsWorkStartsIsPresented()
+	{
+		var runner = new PlanRunner();
+		var progress = new Subject<PhaseProgress>();
+		var step = CreateStep(progress, () =>
+		{
+			progress.OnNext(PhaseProgress.Of(Aggregating, 3, 4));
+			return new TaskCompletionSource<int>().Task;
+		});
+
+		runner.Run(step, Observable.Never<ConsoleKeyInfo>(), Scheduler.Default);
+
+		Assert.That(() => runner.Output, Does.Contain("Aggregating").After(1000, 10));
+	}
+
+	[Test]
 	public async Task FailingToReportProgressStillCompletesWithResult()
 	{
 		var runner = new PlanRunner();
@@ -62,8 +78,11 @@ internal sealed class ProgressStepTests
 	}
 
 	private static ProgressStep<int> CreateStep(IObservable<PhaseProgress> progress, Task<int> work)
+		=> CreateStep(progress, () => work);
+
+	private static ProgressStep<int> CreateStep(IObservable<PhaseProgress> progress, Func<Task<int>> startWork)
 	{
 		var widget = new Widget<LoadingProgress>(new LoadingProjector());
-		return new ProgressStep<int>(widget, widget, work, progress, LoadingProgress.Start([Simulating, Aggregating]));
+		return new ProgressStep<int>(widget, widget, startWork, progress, LoadingProgress.Start([Simulating, Aggregating]));
 	}
 }

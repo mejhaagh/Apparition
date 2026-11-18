@@ -6,13 +6,14 @@ using System.Reactive.Linq;
 namespace Apparition.Presentation.Plans;
 
 /// <summary>
-/// Presents <paramref name="layout"/> until <paramref name="work"/> completes, with <paramref name="widget"/> showing
-/// its progress from <paramref name="initialProgress"/> through its <paramref name="liveProgress"/>, and completes with
-/// its result. A failure of the work propagates.
+/// Presents <paramref name="layout"/> with <paramref name="widget"/> showing progress from
+/// <paramref name="initialProgress"/> through <paramref name="liveProgress"/>, then starts the work of
+/// <paramref name="startWork"/>, so no progress it reports is missed, and completes with its result.
+/// A failure of the work propagates.
 /// </summary>
 public sealed class ProgressStep<T>(
     ILayoutElement layout, Widget<LoadingProgress> widget,
-    Task<T> work, IObservable<PhaseProgress> liveProgress, LoadingProgress initialProgress)
+    Func<Task<T>> startWork, IObservable<PhaseProgress> liveProgress, LoadingProgress initialProgress)
     : IPlan<T>
     where T : notnull
 {
@@ -25,7 +26,7 @@ public sealed class ProgressStep<T>(
         using var refreshSubscription = progress.Subscribe(_ => display.Refresh());
         using var connection = progress.Connect();
         display.UpdateTarget(layout.Present());
-        return await work;
+        return await startWork();
     }
 
     /// <summary>
