@@ -3,7 +3,6 @@ using Apparition.Presentation.Widgets;
 using Spectre.Console;
 using System.Reactive;
 using System.Reactive.Concurrency;
-using System.Reactive.Disposables;
 using System.Reactive.Linq;
 
 namespace Apparition.Presentation.Plans;
@@ -14,9 +13,8 @@ public sealed class UnitStep<T>(ILayoutElement layout, Input<T> input, IReadOnly
 {
 	public async Task<Unit> Run(LiveDisplayContext display, IObservable<ConsoleKeyInfo> userInput, IScheduler scheduler)
 	{
-		using var _ = new CompositeDisposable(
-			input.Activate(userInput, scheduler),
-			widgets.ActivateAll(input));
+		using var inputActivation = input.Activate(userInput, scheduler);
+		using var widgetsActivation = widgets.ActivateAll(input);
 		display.UpdateTarget(layout.Present());
 		return await input
 			.Select(_ => Unit.Default)
