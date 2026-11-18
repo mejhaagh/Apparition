@@ -12,7 +12,7 @@ namespace Apparition.Mediation.Projection.Projectors;
 [UsedImplicitly]
 public sealed class LoadingProjector : IProjector<LoadingProgress>
 {
-	private const int BarWidth = 40;
+	private const int BarWidth = 80;
 
 	private LoadingProgress _progress = LoadingProgress.Start([Phase.Of(string.Empty)]);
 
@@ -25,11 +25,11 @@ public sealed class LoadingProjector : IProjector<LoadingProgress>
 	}
 
 	private Rows Present() => new(
-		new Text(_progress.Current.Phase.Name),
-		new Grid()
-			.AddColumn()
-			.AddColumn()
+		new Grid { Width = BarWidth }
+			.AddColumn(new GridColumn { Padding = new Padding(0) })
+			.AddColumn(new GridColumn { Padding = new Padding(0) }.RightAligned())
 			.AddRow(
-				new LoadingBar(_progress.GetProgress(), BarWidth),
-				new Text($"{_progress.Current.Done} / {_progress.Current.Total}")));
+				new Text(_progress.Current.Phase.Name),
+				new Text($"{_progress.Current.Done} / {_progress.Current.Total}")),
+		new LoadingBar(_progress.GetProgress(), BarWidth));
 }

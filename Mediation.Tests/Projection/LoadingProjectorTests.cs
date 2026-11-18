@@ -15,7 +15,7 @@ internal sealed class LoadingProjectorTests
 
 		console.Write(CreateProjector().PresentInitial());
 
-		Assert.That(console.Lines[1], Does.Contain(new string('─', 40)));
+		Assert.That(console.Lines[1], Does.Contain(new string('─', 80)));
 	}
 
 	[Test]
@@ -28,7 +28,7 @@ internal sealed class LoadingProjectorTests
 
 		var lines = Render(progress);
 
-		Assert.That(lines[0], Does.Contain("Aggregating"));
+		Assert.That(lines[0], Does.StartWith("Aggregating"));
 	}
 
 	[Test]
@@ -51,7 +51,20 @@ internal sealed class LoadingProjectorTests
 
 		var lines = Render(progress);
 
-		Assert.That(lines[1], Does.Contain("3 / 4"));
+		Assert.That(lines[0], Does.Contain("3 / 4"));
+	}
+
+	[Test]
+	public void DonePartIsAlignedWithEndOfBar()
+	{
+		var phase = Phase.Of("Simulating");
+		var progress = LoadingProgress
+			.Start([phase])
+			.Update(PhaseProgress.Of(phase, 3, 4));
+
+		var lines = Render(progress);
+
+		Assert.That(lines[0].TrimEnd(), Has.Length.EqualTo(lines[1].TrimEnd().Length));
 	}
 
 	[Test]
@@ -64,7 +77,7 @@ internal sealed class LoadingProjectorTests
 
 		var lines = Render(progress);
 
-		Assert.That(lines[1], Does.Contain(new string('━', 20) + new string('─', 20)));
+		Assert.That(lines[1], Does.Contain(new string('━', 40) + new string('─', 40)));
 	}
 
 	[Test]
@@ -73,11 +86,11 @@ internal sealed class LoadingProjectorTests
 		var phase = Phase.Of("Simulating");
 		var progress = LoadingProgress
 			.Start([phase])
-			.Update(PhaseProgress.Of(phase, 1, 80));
+			.Update(PhaseProgress.Of(phase, 1, 160));
 
 		var lines = Render(progress);
 
-		Assert.That(lines[1], Does.Contain("╸" + new string('─', 39)));
+		Assert.That(lines[1], Does.Contain("╸" + new string('─', 79)));
 	}
 
 	private static IReadOnlyList<string> Render(LoadingProgress progress)
