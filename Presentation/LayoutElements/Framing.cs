@@ -8,6 +8,8 @@ public static class Framing
 	extension(ILayoutElement element)
 	{
 		public ILayoutElement WithHeader(string title) => new LayoutFraming(element, FrameLayout.WithHeader(title));
+
+		public ILayoutElement WithFooter(string hint) => new LayoutFraming(element, FrameLayout.WithFooter(hint));
 	}
 
 	extension(IRenderable content)

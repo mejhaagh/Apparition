@@ -17,6 +17,11 @@ public static class Composing
 	public static Layout Header(string title) => new Layout(
 		new Rule($"[bold red]{title}[/]").Centered()).Size(2);
 
+	public static Layout FooterPage(Layout content, string hint) => StackVertically(content, Footer(hint));
+
+	public static Layout Footer(string hint) => new Layout(
+		new Text(hint, new Style(decoration: Decoration.Dim)).Centered()).Size(1);
+
 	extension(IRenderable renderable)
 	{
 		public Panel InPanel(string markupTitle)

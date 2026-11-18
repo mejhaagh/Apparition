@@ -67,7 +67,35 @@ public static class Scene
     public static IScene<Outcome<TOut>> Loading<TOut>(
         string title, IReadOnlyList<Phase> phases, IObservable<PhaseProgress> updates, Task<TOut> work)
         where TOut : notnull
-        => new Interactive<Outcome<TOut>>(LoadingPlan(title, phases, updates, work));
+    {
+        var widget = new Widget<LoadingProgress>(new LoadingProjector());
+        var layout = widget
+            .ToCenteredLayout()
+            .WithHeader(title);
+        return new Interactive<Outcome<TOut>>(new FailureAcknowledgement<TOut>(
+            new ProgressStep<TOut>(layout, widget, work, updates, LoadingProgress.Start(phases))
+                .Select(Outcome<TOut>.Continue)));
+    }
+
+    /// <summary>
+    /// A scene that starts <paramref name="work"/> and shows its progress through <paramref name="phases"/>, as reported
+    /// by <paramref name="updates"/>, and continues with its result. When the work fails, it shows the failure and aborts
+    /// once the user presses Enter. Pressing Escape cancels the work and aborts once it stops.
+    /// </summary>
+    public static IScene<Outcome<TOut>> Loading<TOut>(
+        string title, IReadOnlyList<Phase> phases, IObservable<PhaseProgress> updates,
+        Func<CancellationToken, Task<TOut>> work)
+        where TOut : notnull
+    {
+        var widget = new Widget<LoadingProgress>(new LoadingProjector());
+        var layout = widget
+            .ToCenteredLayout()
+            .WithHeader(title)
+            .WithPressEscapeToCancel();
+        return new Interactive<Outcome<TOut>>(new FailureAcknowledgement<TOut>(
+            new Cancellable<TOut>(cancellation =>
+                new ProgressStep<TOut>(layout, widget, work(cancellation), updates, LoadingProgress.Start(phases)))));
+    }
 
     private static SingleStep<TKey> MenuSelectionPlan<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
         where TKey : notnull
@@ -92,9 +120,10 @@ public static class Scene
     }
 
     private static ILayoutElement MessageLayout(string title, string message)
-        => new Rows(new Text(message), new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
+        => new Text(message)
             .ToCenteredLayout()
-            .WithHeader(title);
+            .WithHeader(title)
+            .WithPressEnterToContinue();
 
     private static ILayoutElement BarGraphLayout(string title, IReadOnlyList<Bar> bars, CultureInfo culture, string valueFormat)
     {
@@ -104,20 +133,10 @@ public static class Scene
                 .Width(graphWidth)
                 .UseValueFormatter((value, valueCulture) => value.ToString(valueFormat, valueCulture)),
             (chart, bar) => chart.AddItem(Markup.Escape(bar.Label), bar.Value, bar.Color));
-        return new Rows(graph, new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
+        return graph
             .ToCenteredLayout()
-            .WithHeader(title);
-    }
-
-    private static LoadingStep<TOut> LoadingPlan<TOut>(
-        string title, IReadOnlyList<Phase> phases, IObservable<PhaseProgress> updates, Task<TOut> work)
-        where TOut : notnull
-    {
-        var widget = new Widget<LoadingProgress>(new LoadingProjector());
-        var layout = widget
-            .ToCenteredLayout()
-            .WithHeader(title);
-        return new LoadingStep<TOut>(layout, widget, work, updates, LoadingProgress.Start(phases));
+            .WithHeader(title)
+            .WithPressEnterToContinue();
     }
 
     private static IPlan<TResult> SteppedPlan<T, TResult>(string title, IReadOnlyList<PlanningStepComponents<T>> stepsComponents, CombineResults<T, TResult> combine)
