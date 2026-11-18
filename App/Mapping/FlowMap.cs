@@ -1,3 +1,4 @@
+using Apparition.Presentation.Types;
 using Apparition.Routing;
 using Apparition.Types;
 using System.Reactive;
@@ -15,69 +16,80 @@ namespace Apparition.Mapping;
 /// </remarks>
 internal sealed class FlowMap : ISceneGraph
 {
-	private const string ExitId = "exit";
+    private const string ExitId = "exit";
 
-	private readonly List<NodeKey> _scenes = [];
-	private readonly Dictionary<TraversalKey, NodeKey> _sources = new();
-	private readonly List<Connection> _connections = [];
+    private readonly List<NodeKey> _scenes = [];
+    private readonly Dictionary<TraversalKey, NodeKey> _sources = new();
+    private readonly List<Connection> _connections = [];
 
-	public SceneHandle<TIn, TOut> AddScene<TIn, TOut>(CreateScene<TIn, TOut> factory)
-		where TIn : notnull
-		where TOut : notnull
-	{
-		var handle = SceneHandle.CreateNew<TIn, TOut>();
-		_scenes.Add(handle.Node);
-		_sources[handle.ToNext] = handle.Node;
-		return handle;
-	}
+    public SceneHandle<TIn, TOut> AddScene<TIn, TOut>(CreateScene<TIn, TOut> factory)
+        where TIn : notnull
+        where TOut : notnull
+    {
+        var handle = SceneHandle.CreateNew<TIn, TOut>();
+        _scenes.Add(handle.Node);
+        _sources[handle.ToNext] = handle.Node;
+        return handle;
+    }
 
-	public void Connect<T>(ISceneOutput<T> from, ISceneInput<T> to)
-		where T : notnull
-		=> _connections.Add(new Connection(_sources[from.ToNext], to.Node, typeof(T) == typeof(Unit) ? string.Empty : typeof(T).Name));
+    public void Connect<T>(ISceneOutput<T> from, ISceneInput<T> to)
+        where T : notnull
+        => _connections.Add(new Connection(_sources[from.ToNext], to.Node, TypeLabel<T>()));
 
-	public void ConnectKeyed<TKey>(TKey key, ISceneOutput<TKey> from, ISceneInput<Unit> to)
-		where TKey : struct
-		=> _connections.Add(new Connection(_sources[from.ToNext], to.Node, key.ToString() ?? string.Empty));
+    public void ConnectKeyed<TKey>(TKey key, ISceneOutput<TKey> from, ISceneInput<Unit> to)
+        where TKey : struct
+        => _connections.Add(new Connection(_sources[from.ToNext], to.Node, key.ToString() ?? string.Empty));
 
-	/// <summary>
-	/// Renders the recorded scenes as a Mermaid flowchart that begins at <paramref name="start"/>.
-	/// </summary>
-	public string ToMermaid(ISceneInput<Unit> start)
-	{
-		var mermaid = new StringBuilder("flowchart TD\n");
-		foreach (var scene in _scenes)
-			mermaid.Append($"\t{Id(scene)}{Shape(scene, start)}\n");
-		mermaid.Append($"\t{ExitId}([\"Exit\"])\n");
-		foreach (var connection in _connections)
-			mermaid.Append($"\t{Id(connection.From)} -->{EdgeLabel(connection)} {Id(connection.To)}\n");
-		return mermaid.ToString();
-	}
+    public void ConnectAbortable<T>(ISceneOutput<Outcome<T>> from, ISceneInput<T> to, ISceneInput<Unit> abort)
+        where T : notnull
+    {
+        _connections.Add(new Connection(_sources[from.ToNext], to.Node, TypeLabel<T>()));
+        _connections.Add(new Connection(_sources[from.ToNext], abort.Node, "Abort"));
+    }
 
-	private string Id(NodeKey node)
-		=> node == SceneHandle.ExitNode.Node
-			? ExitId
-			: $"n{_scenes.IndexOf(node)}";
+    /// <summary>
+    /// Renders the recorded scenes as a Mermaid flowchart that begins at <paramref name="start"/>.
+    /// </summary>
+    public string ToMermaid(ISceneInput<Unit> start)
+    {
+        var mermaid = new StringBuilder("flowchart TD\n");
+        foreach (var scene in _scenes)
+            mermaid.Append($"\t{Id(scene)}{Shape(scene, start)}\n");
+        mermaid.Append($"\t{ExitId}([\"Exit\"])\n");
+        foreach (var connection in _connections)
+            mermaid.Append($"\t{Id(connection.From)} -->{EdgeLabel(connection)} {Id(connection.To)}\n");
+        return mermaid.ToString();
+    }
 
-	private string Shape(NodeKey scene, ISceneInput<Unit> start)
-		=> scene == start.Node
-			? "([\"Start\"])"
-			: $"[\"{Escape(SceneLabel(scene))}\"]";
+    private static string TypeLabel<T>() => typeof(T) == typeof(Unit) 
+        ? string.Empty 
+        : typeof(T).Name;
 
-	private string SceneLabel(NodeKey scene)
-		=> _connections
-			.Where(connection => connection.To == scene && LeadsForward(connection))
-			.Select(connection => connection.Label)
-			.FirstOrDefault(label => label.Length > 0, "Scene");
+    private string Id(NodeKey node)
+        => node == SceneHandle.ExitNode.Node
+            ? ExitId
+            : $"n{_scenes.IndexOf(node)}";
 
-	private string EdgeLabel(Connection connection)
-		=> LeadsForward(connection) || connection.Label.Length == 0
-			? string.Empty
-			: $"|\"{Escape(connection.Label)}\"|";
+    private string Shape(NodeKey scene, ISceneInput<Unit> start)
+        => scene == start.Node
+            ? "([\"Start\"])"
+            : $"[\"{Escape(SceneLabel(scene))}\"]";
 
-	private bool LeadsForward(Connection connection)
-		=> _scenes.IndexOf(connection.To) > _scenes.IndexOf(connection.From);
+    private string SceneLabel(NodeKey scene)
+        => _connections
+            .Where(connection => connection.To == scene && LeadsForward(connection))
+            .Select(connection => connection.Label)
+            .FirstOrDefault(label => label.Length > 0, "Scene");
 
-	private static string Escape(string label) => label.Replace("\"", "#quot;");
+    private string EdgeLabel(Connection connection)
+        => LeadsForward(connection) || connection.Label.Length == 0
+            ? string.Empty
+            : $"|\"{Escape(connection.Label)}\"|";
 
-	private sealed record Connection(NodeKey From, NodeKey To, string Label);
+    private bool LeadsForward(Connection connection)
+        => _scenes.IndexOf(connection.To) > _scenes.IndexOf(connection.From);
+
+    private static string Escape(string label) => label.Replace("\"", "#quot;");
+
+    private sealed record Connection(NodeKey From, NodeKey To, string Label);
 }

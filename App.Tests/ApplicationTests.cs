@@ -1,4 +1,5 @@
 using Apparition.Flows;
+using Apparition.Presentation.Types;
 using Apparition.Tests.Mocking;
 using NUnit.Framework;
 using System.Reactive;
@@ -91,6 +92,36 @@ internal sealed class ApplicationTests
 			Assert.That(hub.ReceivedInputs, Is.EqualTo([Default, Default]), "hub");
 			Assert.That(continuation.ReceivedInputs, Is.EqualTo([Default]), "continuation");
 			Assert.That(result.ReceivedInputs, Is.EqualTo([7]), "result");
+		}
+	}
+
+	[Test]
+	public void ContinuingCancellableContinuationPassesValueIntoFlowStart()
+	{
+		var app = CreateApplication();
+		var hub = new TrackingScene<Unit, int>(1);
+		var start = new TrackingScene<Unit, Outcome<int>>(Outcome<int>.Continue(42));
+		var next = new TrackingScene<int, Unit>(Default);
+
+		app.Start(CreateHub(hub, 0, (1, new AbortableContinuation<Unit, int>(start.Create, next.AsExitingFlow()))));
+
+		Assert.That(next.ReceivedInputs, Is.EqualTo([42]));
+	}
+
+	[Test]
+	public void AbortingCancellableContinuationReturnsToParent()
+	{
+		var app = CreateApplication();
+		var hub = new TrackingScene<Unit, int>(1, 0);
+		var start = new TrackingScene<Unit, Outcome<int>>(Outcome<int>.Abort);
+		var next = new TrackingScene<int, Unit>();
+
+		app.Start(CreateHub(hub, 0, (1, new AbortableContinuation<Unit, int>(start.Create, next.AsExitingFlow()))));
+
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(hub.ReceivedInputs, Is.EqualTo([Default, Default]), "hub");
+			Assert.That(next.ReceivedInputs, Is.Empty, "next");
 		}
 	}
 

@@ -1,5 +1,6 @@
 using Apparition.Flows;
 using Apparition.Mapping;
+using Apparition.Presentation.Types;
 using Apparition.Tests.Mocking;
 using Apparition.Types;
 using NUnit.Framework;
@@ -61,6 +62,24 @@ internal sealed class FlowMapTests
 			"\texit([\"Exit\"])",
 			"\tn1 --> exit",
 			"\tn0 --> n1")));
+	}
+
+	[Test]
+	public void CancellableContinuationAbortIsLabelledAbort()
+	{
+		var start = new TrackingScene<Unit, Outcome<int>>();
+		var next = new TrackingScene<int, Unit>();
+
+		var mermaid = Map(new AbortableContinuation<Unit, int>(start.Create, next.AsReturningFlow()));
+
+		Assert.That(mermaid, Is.EqualTo(Lines(
+			"flowchart TD",
+			"\tn0([\"Start\"])",
+			"\tn1[\"Int32\"]",
+			"\texit([\"Exit\"])",
+			"\tn1 --> exit",
+			"\tn0 --> n1",
+			"\tn0 -->|\"Abort\"| exit")));
 	}
 
 	[Test]

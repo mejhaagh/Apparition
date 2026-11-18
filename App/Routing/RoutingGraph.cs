@@ -1,3 +1,4 @@
+using Apparition.Presentation.Types;
 using Apparition.Routing.Nodes;
 using Apparition.Routing.Traversals;
 using Apparition.Types;
@@ -27,16 +28,15 @@ internal sealed class RoutingGraph : ISceneGraph
 
 	public void Connect<T>(ISceneOutput<T> from, ISceneInput<T> to)
 		where T : notnull
-	{
-		if (_traversals[from.ToNext] is not DeadEnd)
-			throw new InvalidOperationException("Scene output is already connected; connecting it again would silently replace its route.");
-
-		_traversals[from.ToNext] = Route.To(to);
-	}
+		=> ConnectUnique(from.ToNext, Route.To(to));
 
 	public void ConnectKeyed<TKey>(TKey key, ISceneOutput<TKey> from, ISceneInput<Unit> to)
 		where TKey : struct
 		=> _traversals[from.ToNext] = KeyedRoute.To(key, to, _traversals[from.ToNext]);
+
+	public void ConnectAbortable<T>(ISceneOutput<Outcome<T>> from, ISceneInput<T> to, ISceneInput<Unit> abort)
+		where T : notnull
+		=> ConnectUnique(from.ToNext, new AbortableRoute<T>(to.Node, abort.Node));
 
 	/// <summary>
 	/// Runs the scene of <paramref name="state"/> and follows its route to the next scene.
@@ -45,4 +45,12 @@ internal sealed class RoutingGraph : ISceneGraph
 		=> _traversals[_outgoing[state.Node]]
 			.ToNext(_nodes[state.Node]
 				.Run(state.Result));
+
+	private void ConnectUnique(TraversalKey output, ITraversal route)
+	{
+		if (_traversals[output] is not DeadEnd)
+			throw new InvalidOperationException("Scene output is already connected; connecting it again would silently replace its route.");
+
+		_traversals[output] = route;
+	}
 }
