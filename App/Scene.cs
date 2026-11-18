@@ -44,17 +44,18 @@ public static class Scene
         => new Interactive<Unit>(new Acknowledgement(MessageLayout(title, message)));
 
     /// <summary>
-    /// A scene that shows <paramref name="bars"/> as a horizontal bar graph and completes once the user presses Enter.
+    /// A scene that shows <paramref name="bars"/> as a horizontal bar graph, with values formatted by
+    /// <paramref name="valueFormat"/> (defaults to integers), and completes once the user presses Enter.
     /// </summary>
-    public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars)
+    public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars, string valueFormat = "N0")
         => BarGraph(title, bars, CultureInfo.CurrentCulture);
 
     /// <summary>
-    /// A scene that shows <paramref name="bars"/> as a horizontal bar graph, with values formatted for
-    /// <paramref name="culture"/>, and completes once the user presses Enter.
+    /// A scene that shows <paramref name="bars"/> as a horizontal bar graph, with values formatted by
+    /// <paramref name="valueFormat"/> for <paramref name="culture"/>, and completes once the user presses Enter.
     /// </summary>
-    public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars, CultureInfo culture)
-        => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars, culture)));
+    public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars, CultureInfo culture, string valueFormat = "N0")
+        => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars, culture, valueFormat)));
 
     private static SingleStep<TKey> MenuSelectionPlan<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
         where TKey : notnull
@@ -83,13 +84,13 @@ public static class Scene
             .ToCenteredLayout()
             .WithHeader(title);
 
-    private static ILayoutElement BarGraphLayout(string title, IReadOnlyList<Bar> bars, CultureInfo culture)
+    private static ILayoutElement BarGraphLayout(string title, IReadOnlyList<Bar> bars, CultureInfo culture, string valueFormat)
     {
         const int graphWidth = 60;
         var graph = bars.Aggregate(
             new BarChart { Culture = culture }
                 .Width(graphWidth)
-                .UseValueFormatter((value, valueCulture) => value.ToString("N0", valueCulture)),
+                .UseValueFormatter((value, valueCulture) => value.ToString(valueFormat, valueCulture)),
             (chart, bar) => chart.AddItem(Markup.Escape(bar.Label), bar.Value, bar.Color));
         return new Rows(graph, new Text(string.Empty), new Markup("[dim]Press Enter to continue[/]"))
             .ToCenteredLayout()
