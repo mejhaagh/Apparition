@@ -1,3 +1,4 @@
+using Apparition.Mediation.Types;
 using JetBrains.Annotations;
 using Apparition.Spectre;
 using Spectre.Console;
@@ -9,6 +10,8 @@ namespace Apparition.Mediation.Projection.Projectors;
 public abstract class SelectionProjector<T>(string selectionTitle, IReadOnlyList<T> items) : IProjector<T>
 	where T : notnull
 {
+	private Highlight<T> _highlight = Highlight<T>.None;
+
 	public string SelectionTitle { get; } = selectionTitle;
 	public IReadOnlyList<T> Items { get; } = items;
 
@@ -16,11 +19,17 @@ public abstract class SelectionProjector<T>(string selectionTitle, IReadOnlyList
 
 	public abstract string LabelFor(T item);
 
-	public IRenderable PresentInitial() => new Markup(string.Empty);
+	public IRenderable PresentInitial() => Present();
 
 	public IRenderable PresentUpdate(T item)
 	{
-		var rows = Items.Select(each => each.Equals(item)
+		_highlight = Highlight<T>.On(item);
+		return Present();
+	}
+
+	private IRenderable Present()
+	{
+		var rows = Items.Select(each => _highlight.Marks(each)
 			? new Markup($"[bold]> {Labels[each]}[/]")
 			: new Markup($"  {Labels[each]}"));
 		return rows

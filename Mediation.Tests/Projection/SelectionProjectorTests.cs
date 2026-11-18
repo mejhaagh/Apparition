@@ -49,6 +49,27 @@ internal sealed class SelectionProjectorTests
 		Assert.That(lines, Has.Some.Contains("Colors"));
 	}
 
+	[Test]
+	public void InitiallyAllItemsShownAsRowsInOrder()
+	{
+		var projector = CreateProjector("Selection", 1, 2, 3);
+
+		var lines = Render(projector.PresentInitial());
+
+		var rowOrder = new[] { "#1", "#2", "#3" }.Select(label => RowIndexOf(lines, label));
+		Assert.That(rowOrder, Is.Ordered);
+	}
+
+	[Test]
+	public void InitiallyNoItemIsMarkedSelected()
+	{
+		var projector = CreateProjector("Selection", 1, 2);
+
+		var lines = Render(projector.PresentInitial());
+
+		Assert.That(lines, Has.None.Contain(">"));
+	}
+
 	private static TestSelectionProjector CreateProjector(string selectionTitle, params int[] items)
 		=> new(selectionTitle, items);
 
