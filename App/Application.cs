@@ -18,10 +18,10 @@ public sealed class Application : IHost
 	public void Start(IFlow<Unit> root)
 	{
 		var state = new RoutingState(root.PlugInto(_graph, SceneHandle.ExitNode).Node, Unit.Default);
-		while (state.Node != SceneHandle.ExitNode.Node)
+		AnsiConsole.AlternateScreen(() =>
 		{
-			AnsiConsole.Clear();
-			state = _graph.Traverse(state);
-		}
+			while (state.Node != SceneHandle.ExitNode.Node)
+				state = _graph.Traverse(state);
+		});
 	}
 }

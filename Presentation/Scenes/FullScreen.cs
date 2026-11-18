@@ -11,10 +11,14 @@ namespace Apparition.Presentation.Scenes;
 public sealed class FullScreen<TOut>(IPlan<TOut> plan) : IScene<TOut>
 	where TOut : notnull
 {
-	public TOut Run() => AnsiConsole
-		.Live(new Text(string.Empty))
-		.StartAsync(RunPlan)
-		.Result;
+	public TOut Run()
+	{
+		AnsiConsole.Cursor.SetPosition(0, 0);
+		return AnsiConsole
+			.Live(new Text(string.Empty))
+			.StartAsync(RunPlan)
+			.Result;
+	}
 
 	private async Task<TOut> RunPlan(LiveDisplayContext display)
 	{
