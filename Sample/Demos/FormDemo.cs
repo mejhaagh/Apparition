@@ -20,9 +20,9 @@ internal static class FormDemo
         ['C'] = "Cantaloupe"
     };
 
+    private static readonly Phase Downloading = Phase.Of("Downloading fruit", 10);
     private static readonly Phase Tallying = Phase.Of("Tallying fruit", 3);
     private static readonly Phase Highlighting = Phase.Of("Highlighting the favourite");
-    private static readonly TimeSpan FakeWorkDuration = TimeSpan.FromMilliseconds(700);
 
     public static IFlow<Unit> Create() => new Continuation<Unit, FruitSurvey>(
         _ => CreateForm(),
@@ -55,7 +55,7 @@ internal static class FormDemo
         var progress = new Subject<PhaseProgress>();
         return Scene.Loading(
             "Form — analysing fruit data",
-            [Tallying, Highlighting],
+            [Downloading, Tallying, Highlighting],
             progress,
             cancellation => AnalyseSlowly(survey, progress, cancellation));
     }
@@ -66,13 +66,19 @@ internal static class FormDemo
     private static async Task<ImmutableArray<Bar>> AnalyseSlowly(
         FruitSurvey survey, IObserver<PhaseProgress> progress, CancellationToken cancellation)
     {
+        for (int i = 0; i < 100; i++)
+        {
+            progress.OnNext(PhaseProgress.Of(Downloading, i, 100));
+            await Task.Delay(TimeSpan.FromMilliseconds(10), cancellation);
+        }
         for (int i = 0; i < survey.Bars.Length; i++)
         {
             progress.OnNext(PhaseProgress.Of(Tallying, i, survey.Bars.Length));
-            await Task.Delay(FakeWorkDuration + TimeSpan.FromMilliseconds(survey.Bars[i].Value * 10), cancellation);
+            TimeSpan tallyDuration = TimeSpan.FromMilliseconds(500 + survey.Bars[i].Value * 10);
+            await Task.Delay(tallyDuration, cancellation);
         }
         progress.OnNext(PhaseProgress.Of(Highlighting, 0, 1));
-        await Task.Delay(FakeWorkDuration, cancellation);
+        await Task.Delay(TimeSpan.FromMilliseconds(1000), cancellation);
         progress.OnNext(PhaseProgress.Of(Highlighting, 1, 1));
         return HighlightFavourite(survey.Bars, survey.Favourite);
     }

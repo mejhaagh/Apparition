@@ -56,14 +56,16 @@ internal sealed class ProgressStepTests
 	}
 
 	[Test]
-	public async Task FailingToReportProgressStillCompletesWithResult()
+	public void FailureToReportProgressPropagates()
 	{
 		var runner = new PlanRunner();
-		var step = CreateStep(Observable.Throw<PhaseProgress>(new InvalidOperationException()), Task.FromResult(42));
+		var step = CreateStep(
+			Observable.Throw<PhaseProgress>(new InvalidOperationException()),
+			new TaskCompletionSource<int>().Task);
 
-		int result = await runner.Run(step, Observable.Never<ConsoleKeyInfo>(), Scheduler.Default);
-
-		Assert.That(result, Is.EqualTo(42));
+		Assert.That(
+			async () => await runner.Run(step, Observable.Never<ConsoleKeyInfo>(), Scheduler.Default),
+			Throws.InvalidOperationException);
 	}
 
 	[Test]
