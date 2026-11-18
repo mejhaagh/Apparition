@@ -20,16 +20,16 @@ public static class Scene
 {
     public static IScene<TKey> MenuSelection<TKey>(string title, IReadOnlyDictionary<TKey, string> options)
         where TKey : notnull
-        => new Interactive<TKey>(MenuSelectionPlan(title, options));
+        => new FullScreen<TKey>(MenuSelectionPlan(title, options));
 
     public static IScene<TResult> Stepped<T, TResult>(string title, IReadOnlyList<PlanningStepComponents<T>> steps, CombineResults<T, TResult> combine)
         where T : notnull
         where TResult : notnull
-        => new Interactive<TResult>(SteppedPlan(title, steps, combine));
+        => new FullScreen<TResult>(SteppedPlan(title, steps, combine));
 
     public static IScene<Unit> SingleStep<T>(ILayoutElement layout, Input<T> input, IReadOnlyList<Widget<T>> widgets)
         where T : notnull
-        => new Interactive<Unit>(new UnitStep<T>(layout, input, widgets));
+        => new FullScreen<Unit>(new UnitStep<T>(layout, input, widgets));
 
     /// <summary>
     /// A scene that lets the user fill in <paramref name="entries"/> and completes with the result of
@@ -37,13 +37,13 @@ public static class Scene
     /// </summary>
     public static IScene<TResult> Form<TResult>(string title, IReadOnlyList<FormEntry> entries, Func<FormFields, TResult> combine)
         where TResult : notnull
-        => new Interactive<TResult>(FormPlan(title, entries).Select(form => combine(form.Collect())));
+        => new FullScreen<TResult>(FormPlan(title, entries).Select(form => combine(form.Collect())));
 
     /// <summary>
     /// A scene that shows <paramref name="message"/> and completes once the user presses Enter.
     /// </summary>
     public static IScene<Unit> Message(string title, string message)
-        => new Interactive<Unit>(new Acknowledgement(MessageLayout(title, message)));
+        => new FullScreen<Unit>(new Acknowledgement(MessageLayout(title, message)));
 
     /// <summary>
     /// A scene that shows <paramref name="bars"/> as a horizontal bar graph, with values formatted by
@@ -57,7 +57,7 @@ public static class Scene
     /// <paramref name="valueFormat"/> for <paramref name="culture"/>, and completes once the user presses Enter.
     /// </summary>
     public static IScene<Unit> BarGraph(string title, IReadOnlyList<Bar> bars, CultureInfo culture, string valueFormat = "N0")
-        => new Interactive<Unit>(new Acknowledgement(BarGraphLayout(title, bars, culture, valueFormat)));
+        => new FullScreen<Unit>(new Acknowledgement(BarGraphLayout(title, bars, culture, valueFormat)));
 
     /// <summary>
     /// A scene that starts <paramref name="work"/> and shows its progress through <paramref name="phases"/>, as reported by
@@ -72,7 +72,7 @@ public static class Scene
         var layout = widget
             .ToCenteredLayout()
             .WithHeader(title);
-        return new Interactive<Outcome<TOut>>(new FailureAcknowledgement<TOut>(
+        return new FullScreen<Outcome<TOut>>(new FailureAcknowledgement<TOut>(
             new ProgressStep<TOut>(layout, widget, work, updates, LoadingProgress.Start(phases))
                 .Select(Outcome<TOut>.Continue)));
     }
@@ -92,7 +92,7 @@ public static class Scene
             .ToCenteredLayout()
             .WithHeader(title)
             .WithPressEscapeToCancel();
-        return new Interactive<Outcome<TOut>>(new FailureAcknowledgement<TOut>(
+        return new FullScreen<Outcome<TOut>>(new FailureAcknowledgement<TOut>(
             new Cancellable<TOut>(cancellation =>
                 new ProgressStep<TOut>(layout, widget, () => work(cancellation), updates, LoadingProgress.Start(phases)))));
     }

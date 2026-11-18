@@ -8,7 +8,7 @@ using System.Reactive.Linq;
 namespace Apparition.Presentation.Scenes;
 
 [UsedImplicitly]
-public sealed class Interactive<TOut>(IPlan<TOut> plan) : IScene<TOut>
+public sealed class FullScreen<TOut>(IPlan<TOut> plan) : IScene<TOut>
 	where TOut : notnull
 {
 	public TOut Run() => AnsiConsole
