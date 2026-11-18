@@ -13,11 +13,20 @@ public sealed class FullScreen<TOut>(IPlan<TOut> plan) : IScene<TOut>
 {
 	public TOut Run()
 	{
-		AnsiConsole.Cursor.SetPosition(0, 0);
-		return AnsiConsole
-			.Live(new Text(string.Empty))
-			.StartAsync(RunPlan)
-			.Result;
+		var output = AnsiConsole.Profile.Out;
+		AnsiConsole.Profile.Out = new BottomRowReservingOutput(output);
+		try
+		{
+			AnsiConsole.Cursor.SetPosition(0, 0);
+			return AnsiConsole
+				.Live(new Text(string.Empty))
+				.StartAsync(RunPlan)
+				.Result;
+		}
+		finally
+		{
+			AnsiConsole.Profile.Out = output;
+		}
 	}
 
 	private async Task<TOut> RunPlan(LiveDisplayContext display)
