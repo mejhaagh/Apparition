@@ -11,7 +11,7 @@ public sealed class FormProjector(IReadOnlyList<FormEntry> entries) : IProjector
 {
     private readonly FormView _view = new(entries);
 
-    public IRenderable PresentInitial() => new Markup(string.Empty);
+    public IRenderable PresentInitial() => _view;
 
     public IRenderable PresentUpdate(FormState form) => _view.Show(form);
 
