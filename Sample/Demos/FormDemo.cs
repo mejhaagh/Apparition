@@ -1,10 +1,13 @@
 using Apparition.Flows;
 using Apparition.Mediation.Forms;
+using Apparition.Mediation.Loading;
 using Apparition.Presentation;
+using Apparition.Presentation.Types;
 using Apparition.Types;
 using Spectre.Console;
 using System.Collections.Immutable;
 using System.Reactive;
+using System.Reactive.Subjects;
 
 namespace Apparition.Sample.Demos;
 
@@ -17,9 +20,15 @@ internal static class FormDemo
         ['C'] = "Cantaloupe"
     };
 
-    public static IFlow<Unit> Create() => new Continuation<Unit, ImmutableArray<Bar>>(_ => CreateForm(), Result());
+    private static readonly Phase Tallying = Phase.Of("Tallying fruit", 3);
+    private static readonly Phase Highlighting = Phase.Of("Highlighting the favourite");
+    private static readonly TimeSpan FakeWorkDuration = TimeSpan.FromMilliseconds(700);
 
-    private static IScene<ImmutableArray<Bar>> CreateForm()
+    public static IFlow<Unit> Create() => new Continuation<Unit, FruitSurvey>(
+        _ => CreateForm(),
+        new AbortableContinuation<FruitSurvey, ImmutableArray<Bar>>(Analyse, Result()));
+
+    private static IScene<FruitSurvey> CreateForm()
     {
         var bars = Fruits.Values
             .Select(category => (Category: Field.Text(), Value: Field.Natural(), Default: category))
@@ -36,9 +45,36 @@ internal static class FormDemo
         return Scene.Form(
             "Form — enter fruit data",
             entries,
-            fields => HighlightFavourite(
+            fields => new FruitSurvey(
                 [.. bars.Select(bar => Bar.Of(fields.Read(bar.Category), fields.Read(bar.Value)))],
                 fields.Read(favourite)));
+    }
+
+    private static IScene<Outcome<ImmutableArray<Bar>>> Analyse(FruitSurvey survey)
+    {
+        var progress = new Subject<PhaseProgress>();
+        return Scene.Loading(
+            "Form — analysing fruit data",
+            [Tallying, Highlighting],
+            progress,
+            cancellation => AnalyseSlowly(survey, progress, cancellation));
+    }
+
+    /// <summary>
+    /// Pretends that analysing the survey is heavy work, so the loading screen has something to show.
+    /// </summary>
+    private static async Task<ImmutableArray<Bar>> AnalyseSlowly(
+        FruitSurvey survey, IObserver<PhaseProgress> progress, CancellationToken cancellation)
+    {
+        for (int i = 0; i < survey.Bars.Length; i++)
+        {
+            progress.OnNext(PhaseProgress.Of(Tallying, i, survey.Bars.Length));
+            await Task.Delay(FakeWorkDuration + TimeSpan.FromMilliseconds(survey.Bars[i].Value * 10), cancellation);
+        }
+        progress.OnNext(PhaseProgress.Of(Highlighting, 0, 1));
+        await Task.Delay(FakeWorkDuration, cancellation);
+        progress.OnNext(PhaseProgress.Of(Highlighting, 1, 1));
+        return HighlightFavourite(survey.Bars, survey.Favourite);
     }
 
     private static ImmutableArray<Bar> HighlightFavourite(IReadOnlyList<Bar> bars, string favourite)
@@ -55,4 +91,6 @@ internal static class FormDemo
             ];
 
     private static Terminus<ImmutableArray<Bar>> Result() => new(bars => Scene.BarGraph("Form - important fruit statistics", bars));
+
+    private sealed record FruitSurvey(ImmutableArray<Bar> Bars, string Favourite);
 }
